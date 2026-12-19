@@ -44,7 +44,7 @@ const summary = `
   m.id, m.version, m.title, m.kind, to_char(m.occurred_on,'YYYY-MM-DD') AS occurred_on, to_char(m.start_time,'HH24:MI') AS start_time, m.duration_minutes,
   m.author_id, u.name AS author_name, m.created_at, m.updated_at,
   left(m.notes, 500) AS excerpt, (octet_length(m.transcript)>0 OR EXISTS (SELECT FROM meeting_files f WHERE f.meeting_id=m.id AND f.comment_id IS NULL
-      AND f.name ~* '[.](vtt|srt)$|(transcri(pt|be)|sous[ _-]?titres?).*([.]json|[.]txt)$' AND f.name !~* 'meta[ _-]?data.*[.]json$')) AS has_transcript, ${linkedFields}`
+      AND f.name ~* '[.](vtt|srt)$|(transcri(pt|be)|subtitles?).*([.]json|[.]txt)$' AND f.name !~* 'meta[ _-]?data.*[.]json$')) AS has_transcript, ${linkedFields}`
 const orderBy = 'occurred_on DESC NULLS LAST, start_time DESC NULLS LAST, created_at DESC, id DESC'
 
 export async function listMeetings(query: MeetingQuery) {
@@ -94,16 +94,16 @@ export async function readMeeting(id: string, db: Pool | PoolClient = pool): Pro
     ${linkedFiles('m')} AS attachments
     FROM meetings m JOIN members u ON u.id=m.author_id WHERE m.id=$1`, [id])
   const row = rows[0]
-  if (!row) failure(404, 'Meeting introuvable.')
+  if (!row) failure(404, 'Meeting not found.')
   return { ...row, attachment_ids: row.attachments.map((file: { id: string }) => file.id) }
 }
 
 // Each link set has an independent replacement contract. Only a *new* link
 // captures the current organization. Reordering an old link keeps its snapshot.
 const links = {
-  organization_ids: { target: 'organizations', table: 'meeting_organizations', key: 'organization_id', label: 'organisation' },
-  contact_ids: { target: 'contacts', table: 'meeting_contacts', key: 'contact_id', org: 'organization_id', label: 'personne' },
-  task_ids: { target: 'tasks', table: 'meeting_tasks', key: 'task_id', org: 'client_id', label: 'tâche' },
+  organization_ids: { target: 'organizations', table: 'meeting_organizations', key: 'organization_id', label: 'organization' },
+  contact_ids: { target: 'contacts', table: 'meeting_contacts', key: 'contact_id', org: 'organization_id', label: 'person' },
+  task_ids: { target: 'tasks', table: 'meeting_tasks', key: 'task_id', org: 'client_id', label: 'task' },
   participant_ids: { target: 'members', table: 'meeting_participants', key: 'participant_id', label: 'participant' },
 } as const
 
@@ -126,7 +126,7 @@ async function replaceLinks(db: PoolClient, id: string, data: Partial<MeetingPat
       FROM unnest($2::uuid[]) WITH ORDINALITY AS requested(id, position) JOIN targets t ON t.id=requested.id
       ON CONFLICT (meeting_id, ${key}) DO UPDATE SET position=excluded.position
     `, [id, ids])
-    if (result.rowCount !== ids.length) failure(422, `Lien indisponible ou invalide (${ref.label}).`)
+    if (result.rowCount !== ids.length) failure(422, `The linked record is unavailable or invalid (${ref.label}).`)
   }
 }
 
@@ -134,7 +134,7 @@ async function replaceLinks(db: PoolClient, id: string, data: Partial<MeetingPat
 const editable = ['title', 'occurred_on', 'start_time', 'duration_minutes', 'kind', 'notes', 'transcript', 'source_url'] as const
 export async function saveMeeting(actor: Actor, data: Partial<MeetingPatch>, id?: string) {
   const fields = Object.keys(data).filter(key => key !== 'version')
-  if (!fields.length) failure(422, 'Indiquez un changement.')
+  if (!fields.length) failure(422, 'Provide at least one change.')
   return transaction(async db => {
     const keys = editable.filter(key => data[key] !== undefined)
     const args: unknown[] = keys.map(key => data[key])
@@ -146,7 +146,7 @@ export async function saveMeeting(actor: Actor, data: Partial<MeetingPatch>, id?
     const { rows } = await db.query(sql+' RETURNING id,version', args)
     if (!rows.length) {
       await readMeeting(id!,db)
-      failure(409, 'Le meeting a changé. Votre brouillon est conservé.')
+      failure(409, 'The meeting has changed. Your draft is still available.')
     }
     const saved = rows[0]
     await replaceLinks(db,saved.id,data)
@@ -161,7 +161,7 @@ export async function deleteMeeting(actor: Actor, id: string, version: number) {
     const result = await db.query('DELETE FROM meetings WHERE id=$1 AND version=$2', [id,version])
     if (!result.rowCount) {
       await readMeeting(id,db)
-      failure(409, 'Le meeting a été modifié. Vérifiez la dernière version.')
+      failure(409, 'The meeting has changed. Review the latest version.')
     }
     await audit(db,actor,'meetings',id,version+1,['deleted'])
     return { id }

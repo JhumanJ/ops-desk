@@ -12,7 +12,7 @@ test('the local launcher leaves a custom database configuration untouched and st
     mkdirSync(join(cwd, 'node_modules/nuxt'), { recursive: true })
     writeFileSync(join(cwd, '.env'), config)
     expect(() => execFileSync(process.execPath,[script], { cwd, env: { PATH: '' }, stdio: 'pipe' }))
-      .toThrow('pnpm local est réservé')
+      .toThrow('pnpm local requires')
     expect(readFileSync(join(cwd, '.env'),'utf8')).toBe(config)
   } finally {
     rmSync(cwd, { force: true, recursive: true })

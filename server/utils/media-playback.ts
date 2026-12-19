@@ -18,7 +18,7 @@ export function mediaRange(header: string, size: number) {
 export async function playMedia(event: H3Event, row: InlineFile,
   read: (range?: { start: number, end: number }) => Promise<Buffer>) {
   // The upload route derives this immutable type from the bytes, never from a client header.
-  if (!/^(audio|video)\/[a-z0-9-]+$/.test(row.content_type)) failure(415, 'Format audio ou vidéo non reconnu.')
+  if (!/^(audio|video)\/[a-z0-9-]+$/.test(row.content_type)) failure(415, 'Unrecognized audio or video format.')
   // Without an HTTP validator, an If-Range request must get the entire file.
   const header = getRequestHeader(event, 'if-range') ? undefined : getRequestHeader(event, 'range')
   const range = header === undefined ? undefined : mediaRange(header, row.size_bytes)

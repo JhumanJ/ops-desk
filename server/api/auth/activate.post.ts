@@ -14,17 +14,17 @@ export default defineEventHandler(async event => {
     const { rows } = await db.query(`
       DELETE FROM invitations WHERE digest=$1 AND expires_at>now() RETURNING email,purpose`, [digest(data.code)])
     const invite = rows[0]
-    if (!invite) failure(410, 'Lien expiré ou déjà utilisé.')
+    if (!invite) failure(410, 'This link has expired or has already been used.')
     const hash = await encodePassword(data.password)
     if (invite.purpose === 'reset') {
       const result = await db.query('UPDATE members SET password_hash=$1 WHERE email=$2 RETURNING id', [hash, invite.email])
-      if (!result.rowCount) failure(410, 'Compte introuvable.')
+      if (!result.rowCount) failure(410, 'Account not found.')
       const member = result.rows[0].id
       await db.query('DELETE FROM sessions WHERE member_id=$1', [member])
       await db.query('UPDATE agent_tokens SET revoked_at=now() WHERE member_id=$1 AND revoked_at IS NULL', [member])
       await db.query('DELETE FROM login_attempts WHERE key=$1', [digest('email/' + invite.email)])
     } else {
-      if (!data.name) failure(422, 'Indiquez votre nom.')
+      if (!data.name) failure(422, 'Enter your name.')
       await db.query('INSERT INTO members(email,name,password_hash,is_admin) VALUES($1,$2,$3,$4)',
         [invite.email, data.name, hash, invite.purpose === 'admin'])
     }

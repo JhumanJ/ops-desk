@@ -9,7 +9,7 @@ export function parse<T extends ZodType>(schema: T, input: unknown): output<T> {
   const value = schema.safeParse(input)
   if (value.success) return value.data
   const issue = value.error.issues[0]
-  failure(422, 'Valeur invalide pour ' + (issue?.path.join('.') || 'la requête') + '.')
+  failure(422, 'Invalid value for ' + (issue?.path.join('.') || 'the request') + '.')
 }
 
 export async function body<T extends ZodType>(event: H3Event, schema: T): Promise<output<T>> {

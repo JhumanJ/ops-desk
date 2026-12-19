@@ -15,8 +15,8 @@ export const linkedFiles = (owner: 'm' | 'c') => `(
   ) files)`
 
 export async function uploadFile(actor: Actor, name: string, bytes: Buffer) {
-  if (!name || name.length > 255 || /[/\\\p{Cc}]/u.test(name)) failure(422, 'Nom de fichier invalide.')
-  if (!bytes.length || bytes.length > maxMeetingFileSize) failure(413, 'Taille attendue entre 1 octet et 100 Mio.')
+  if (!name || name.length > 255 || /[/\\\p{Cc}]/u.test(name)) failure(422, 'Invalid file name.')
+  if (!bytes.length || bytes.length > maxMeetingFileSize) failure(413, 'File size must be between 1 byte and 100 MiB.')
   const type = mediaContentType(bytes) ?? 'application/octet-stream'
   let text: string | null = null
   if (/\.(srt|vtt|txt|json)$/i.test(name) && bytes.length <= meetingTranscriptMaxLength * 4) {
@@ -35,7 +35,7 @@ export async function getFile(actor: Actor, id: string, metadata: boolean, range
   const { rows } = await pool.query(`SELECT ${fileFields}${projection}
     FROM meeting_files WHERE id=$1 AND (meeting_id IS NOT NULL OR (member_id=$2 AND agent_id IS NOT DISTINCT FROM $3))`,
   range ? [...values,range.start + 1,range.end - range.start + 1] : values)
-  if (!rows[0]) failure(404, 'Pièce jointe introuvable.')
+  if (!rows[0]) failure(404, 'Attachment not found.')
   return rows[0]
 }
 
@@ -49,5 +49,5 @@ export async function attachFiles(db: PoolClient, actor: Actor, meetingId: strin
     WHERE f.id=s.id AND ((f.meeting_id=$1 AND f.comment_id IS NOT DISTINCT FROM $2)
       OR (f.meeting_id IS NULL AND f.member_id=$4 AND f.agent_id IS NOT DISTINCT FROM $5))`,
   [meetingId,commentId,ids,actor.id,actor.agent_id])
-  if (result.rowCount !== ids.length) failure(422, 'Pièce indisponible ou déjà rattachée ailleurs.')
+  if (result.rowCount !== ids.length) failure(422, 'This file is unavailable or already attached elsewhere.')
 }

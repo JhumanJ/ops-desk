@@ -3,7 +3,7 @@ const props = defineProps<{ label: string, value: string }>()
 defineEmits<{ close: [] }>()
 const { busy, error, run } = useOpsMutation()
 function copy() {
-  return run(() => navigator.clipboard.writeText(props.value), 'Copié')
+  return run(() => navigator.clipboard.writeText(props.value), 'Copied')
 }
 </script>
 
@@ -12,10 +12,10 @@ function copy() {
     <p class="font-medium text-highlighted">{{ label }}</p>
     <UInput :model-value="value" :aria-label="label" readonly class="w-full" @focus="($event.target as HTMLInputElement).select()" />
     <div class="flex gap-2 flex-wrap">
-      <UButton label="Copier" icon="i-lucide-copy" size="sm" :loading="busy" @click="copy" />
+      <UButton label="Copy" icon="i-lucide-copy" size="sm" :loading="busy" @click="copy" />
       <slot />
-      <UButton label="Fermer" color="neutral" variant="ghost" size="sm" @click="$emit('close')" />
+      <UButton label="Close" color="neutral" variant="ghost" size="sm" @click="$emit('close')" />
     </div>
-    <p v-if="error" role="alert" class="text-error">Copie impossible. Sélectionnez le contenu du champ.</p>
+    <p v-if="error" role="alert" class="text-error">Could not copy. Select the text in the field and copy it manually.</p>
   </div>
 </template>

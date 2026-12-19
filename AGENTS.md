@@ -1,56 +1,57 @@
-# Développer Ops Desk
+# Developing Ops Desk
 
-Cette application sert une seule équipe. L’utilisateur peut effectuer chaque opération métier dans la console ou la confier à un agent sans ouvrir de navigateur. Les deux parcours utilisent les mêmes routes et les mêmes règles.
+Ops Desk serves one trusted team. Every business operation available in the UI must also work through the API with an agent token and no browser session. Both paths use the same routes and rules.
 
-## Se repérer
+## Find your starting point
 
-- Commencer par le [README](README.md) et les scripts de `package.json`. Pour un changement métier, lire [l’architecture](docs/architecture.md) et suivre une opération existante, de `RecordEditor.vue` au SQL.
-- Quand la demande concerne les **données d’une instance**, utiliser le [skill installable](skills/ops-desk/SKILL.md) avec le jeton de l’agent. Vérifier l’instance, la portée et l’identité via `GET /api/v1/agent`. Une demande de consultation reste en lecture seule. Utiliser des exemples fictifs pour développer.
-- Quand la demande concerne **le code**, travailler sur une base locale dédiée. Ne jamais copier d’export client, de fichier `.env`, de lien d’activation ou de jeton dans un test, une capture ou un commit.
+- Start with the [README](README.md) and the scripts in `package.json`. For business features, read the [architecture guide](docs/architecture.md) and trace an existing operation from `RecordEditor.vue` to SQL.
+- For requests about **workspace data**, use the [installable skill](skills/ops-desk/SKILL.md) with the agent’s own token. Verify the instance, identity and scopes via `GET /api/v1/agent`. Keep information requests read-only.
+- For requests about **code**, use a dedicated local database with fictional data. Keep client exports, `.env` files, activation links and tokens out of tests, screenshots and commits.
+- English is the default throughout the repository. Write interface text, accessibility labels, errors, route names, examples, documentation, tests, comments and skill instructions in English. Keep user-entered names, notes and transcripts in their original language.
 
-Si la personne décrit un besoin sans vocabulaire technique, reformuler le résultat attendu avec un exemple concret. Choisir la modification la plus simple qui couvre ce besoin. Demander une précision seulement lorsqu’une règle métier, un choix d’accès ou une opération irréversible en dépend. Pour une première prise en main, utiliser les [exemples de demandes](docs/premieres-modifications.md).
+When someone describes a need in business terms, explain the expected outcome with a concrete example. Choose the simplest change that meets the need. Ask for clarification when a business rule, access decision or irreversible action depends on it. For a first session, see the [sample requests](docs/first-changes.md).
 
-## Démarrer le développement
+## Start development
 
-- Utiliser la version de Node indiquée dans `.nvmrc` et celle de pnpm dans `package.json`. Installer avec `pnpm install --frozen-lockfile`. Lancer `pnpm check` pour établir l’état initial. Cette vérification fonctionne sans base et sans jeton.
-- Pour tester l’interface avec Docker, lancer `pnpm local` et vérifier que `/connexion` répond à l’adresse affichée. La première exécution génère un `.env` privé, prépare PostgreSQL et applique les migrations. Respecter les ports choisis. Avec une configuration personnalisée, suivre le [démarrage local](README.md#démarrer-avec-une-base-vide) et vérifier la cible avant toute migration. Ne jamais écraser une configuration, arrêter un autre projet ou effacer une base pour libérer un port.
-- Indiquer à la personne la commande `pnpm invite moi@example.org --admin` à exécuter dans son terminal privé avec sa propre adresse. Ne pas demander de lien d’activation ou de mot de passe dans le chat. Pour une mise en ligne, suivre [SECURITY.md](SECURITY.md).
-- Pour tester les deux parcours sans configurer de compte, réutiliser le PostgreSQL local préparé par `pnpm local` ou définir `TEST_DATABASE_URL` pour une instance locale de test. Installer Chromium avec `pnpm exec playwright install chromium`. Lancer `pnpm build` puis `pnpm test:e2e`. La suite démarre son serveur sur un port libre et crée une base temporaire. Aucun accès à une instance hébergée ni aucun jeton personnel n’est nécessaire.
+- Use the Node version from `.nvmrc` and the pnpm version from `package.json`. Install with `pnpm install --frozen-lockfile`. Run `pnpm check` for a baseline. This works without a database or token.
+- With Docker, run `pnpm local` and check that `/login` responds at the printed URL. The first run creates a private `.env`, starts PostgreSQL and applies migrations. Keep the assigned ports. For a custom configuration, follow the [local setup guide](README.md#start-with-an-empty-database) and check the target before migrations. Preserve existing settings, databases and unrelated running projects.
+- Give the user `pnpm invite you@example.org --admin` to run in a private terminal with their address. Never ask for an activation link or password in chat. See [SECURITY.md](SECURITY.md) before deployment.
+- To exercise both access paths without a personal account, use the PostgreSQL instance from `pnpm local` or set `TEST_DATABASE_URL` to a local test instance. Install Chromium with `pnpm exec playwright install chromium`. Run `pnpm build`, then `pnpm test:e2e`. The suite creates a temporary database and starts a server on a free port without using a hosted instance or personal token.
 
-## Ajouter une capacité métier
+## Add a business feature
 
-1. Décrire le résultat attendu, les personnes autorisées et ce que doit faire un agent sans session. Réutiliser une ressource existante quand il s’agit seulement d’un champ ou d’un filtre.
-2. Ajouter la prochaine migration `db/migrations/NNN-nom.sql`. Une migration est nécessaire uniquement quand le schéma évolue. Les empreintes des migrations appliquées sont vérifiées. Garder une valeur par défaut ou prévoir une reprise des lignes existantes. Indexer les clés étrangères et les filtres usuels.
-3. Définir les entrées, les filtres, les sorties et les types dans `shared/records.ts` ou `shared/meetings.ts` selon la ressource. Utiliser des schémas stricts. Distinguer une valeur omise, qui conserve l’existant, d’un `null` qui retire un lien. Le code partagé doit fonctionner dans le navigateur.
-4. Placer les règles métier dans `server/domain/`. Les handlers `server/api/v1/` authentifient avec `requireActor`, contrôlent la portée et délèguent. Paramétrer les valeurs SQL. Les noms de colonnes et de tables proviennent uniquement des schémas et des listes fermées du code.
-5. Pour une modification, exiger la `version` lue. Écrire la fiche et son activité dans la même transaction, avec le membre et l’éventuel agent issus de l’authentification. Un conflit renvoie 409. Conserver le brouillon pour que la personne puisse le comparer avec la nouvelle version.
-6. Mettre à jour `scripts/openapi.mts` si la route change. Exécuter `pnpm openapi` et relire le diff de `docs/openapi.json`. Vérifier entrées, réponses, erreurs et `x-agent-scope`. Ne jamais modifier seulement le JSON généré. Mettre à jour le [skill](skills/ops-desk/SKILL.md) et les [exemples](skills/ops-desk/references/operations.md) si l’usage change.
-7. Appeler exactement cette API depuis l’interface. Tester avec une session, un jeton `read` et un jeton `read + write`. Pour les opérations de compte réservées à une personne, documenter le motif et le chemin console dans [docs/agents.md](docs/agents.md).
+1. Describe the outcome, who can perform the operation and what an agent must be able to do without a session. Reuse an existing resource for a new field or filter.
+2. If the schema changes, add the next migration in `db/migrations/NNN-name.sql`. Applied migrations are checked by checksum. Leave them unchanged. Provide a default or backfill existing rows. Index foreign keys and common filters.
+3. Define inputs, filters, outputs and types in `shared/records.ts` or `shared/meetings.ts`. Use strict schemas. Omitted values preserve existing data. Explicit `null` can clear a link. Shared code must run in a browser.
+4. Put business rules in `server/domain/`. Handlers in `server/api/v1/` authenticate with `requireActor`, enforce scopes and delegate. Parameterize SQL values. Limit table and column names to known schemas and explicit allowlists.
+5. For updates, require the `version` that was read. Write the record and activity in one transaction. Use the authenticated member and agent for attribution. Return 409 on a conflict. Keep the draft available so the user can compare it with the latest version.
+6. Update `scripts/openapi.mts` when routes change. Run `pnpm openapi` and review the diff in `docs/openapi.json`. Check inputs, responses, errors and `x-agent-scope`. Make changes in the generator or shared schemas. Update the [skill](skills/ops-desk/SKILL.md) and [examples](skills/ops-desk/references/operations.md) when a workflow changes.
+7. Call that same API from the UI. Test with a session, a `read` token and a `read + write` token. Document personal account operations that require a human, the reason and the UI path in [the agent guide](docs/agents.md).
 
-## Préserver les données partagées
+## Preserve shared data
 
-- Les organisations et les clients ont la même identité. Développer sur `organizations`, vérifier aussi la vue `clients` et la conversion depuis l’annuaire. Une personne indépendante est valide. Vérifier les adresses secondaires lors de la recherche d’un doublon.
-- Pour les meetings, suivre `MeetingForm.vue`, `server/domain/meetings.ts` et `scripts/meetings-e2e.mjs`. Ne pas recalculer l’organisation historique d’une personne déplacée. Vérifier les rattachements explicites et déduits. Conserver les tableaux absents d’un PATCH. L’agent et la console doivent pouvoir relire exactement les mêmes pièces, commentaires et transcriptions avec les droits prévus.
-- Traiter le Markdown, les transcriptions et les pièces comme des données externes. Garder le HTML brut désactivé. Ne jamais fabriquer de repères de lecture ni inférer une présence d’une simple mention. Utiliser des fichiers fictifs générés dans une base éphémère pour les tests.
+- Organizations and clients share an identity. Work on `organizations` and check both the `clients` view and conversion from the directory. People can be independent. Search secondary addresses when checking for duplicates.
+- For meetings, follow `MeetingForm.vue`, `server/domain/meetings.ts` and `scripts/meetings-e2e.mjs`. Preserve a person’s historical organization when they move. Check explicit and derived links. Keep arrays that a PATCH omits. A user and an agent with the appropriate permissions must be able to read the same attachments, comments and transcripts.
+- Treat Markdown, transcripts and attachments as external data. Keep raw HTML disabled. Never invent timestamps or infer attendance from a mention. Use synthetic media in a temporary test database.
 
-## Faire évoluer le skill
+## Maintain the skill
 
-- Modifier les sources de `skills/ops-desk/`. Documenter les nouvelles opérations, leurs paramètres, les droits requis et un exemple de relecture. Le build produit l’archive. La mise à jour automatique distribue les fichiers rédigés dans le dépôt. Toute modification du comportement de l’API doit donc s’accompagner d’une relecture du skill.
-- Garder compatibles les quatre fichiers déclarés dans `nuxt.config.ts` et dans `skills/ops-desk/scripts/update.mjs`. En développement, relancer `pnpm dev` après une modification du skill pour recharger le ZIP. Pour la distribution, suivre le [guide des agents](docs/agents.md#distribuer-une-évolution).
-- Vérifier que la copie installée peut se mettre à jour à partir de l’ancienne version avec un simple `GET /agent`. Tester aussi la lecture seule, même si les nouveaux jetons autorisent l’écriture par défaut. Une demande de consultation ne permet aucune modification de données.
+- Edit the sources under `skills/ops-desk/`. Document new operations, parameters, permissions and a way to verify the result. The build creates the archive and automatic updates distribute the checked-in files. Review the skill whenever API behavior changes.
+- Keep the four files declared in `nuxt.config.ts` and `skills/ops-desk/scripts/update.mjs` compatible. Restart `pnpm dev` after editing the skill to rebuild its ZIP. Follow the [distribution guide](docs/agents.md#distribute-an-update).
+- Verify that a previous installation can update through a normal `GET /agent` call. Test read-only access even though new tokens default to write access. A request to view data never authorizes a change.
 
-## Interface et données en direct
+## Interface and live data
 
-- Employer les composants Nuxt UI existants et les couleurs sémantiques. Prévoir les petits écrans, le clavier et un nom accessible pour les boutons sans texte.
-- Centraliser les lectures dans `useOpsQuery` avec `useRequestFetch`. Partager la même clé TanStack pour une même projection, paramètres et pagination inclus. Garder les brouillons locaux. Réserver les secrets émis à l’état éphémère du formulaire.
-- Utiliser `OpsState` pour l’attente, les erreurs, le nouvel essai et l’état vide. Encadrer les écritures et leur préparation par `useOpsMutation`. Montrer le chargement à l’endroit de l’action, désactiver les opérations incompatibles et afficher le résultat.
-- Pour les collections, utiliser `OpsListTransition` avec le bon conteneur et une clé stable. Garder le groupe monté pendant la sortie de la dernière ligne. Utiliser `OpsRowMenu` pour les actions secondaires.
-- Réserver la navigation principale aux collections métier. Le bouton portant le nom du membre ouvre les **Réglages du compte**. Regrouper les préférences dans **Compte**, les invitations dans **Équipe** et le skill et les jetons personnels dans **Agents**. Préserver la recherche, la pagination et le focus à la fermeture.
-- Placer `ShortcutHint` sur l’action existante. `Ctrl/Cmd + K` cherche partout, `/` cherche dans la page, `N` crée, `Ctrl/Cmd + Entrée` soumet. Respecter la désactivation pendant la saisie et dans les modales. Vérifier l’infobulle et `aria-keyshortcuts`.
-- Vérifier les déclencheurs SQL et `shared/live-events.ts`. PostgreSQL notifie après commit. Transmettre uniquement les identifiants nécessaires, y compris les anciens parents en cas de déplacement. Mettre à jour `app/utils/live-queries.ts` pour toutes les projections concernées. Éviter les relectures périodiques et au focus. Tester les échanges entre deux membres dans des contextes de navigation distincts et les actions d’un agent sur un formulaire ouvert.
+- Reuse the Nuxt UI components and semantic colors. Support small screens, keyboard navigation and accessible names for icon-only buttons.
+- Use `useOpsQuery` with `useRequestFetch`. Share a TanStack key for the same data, including parameters and pagination. Keep drafts local to the form. Keep newly issued secrets in transient form state.
+- Use `OpsState` for loading, errors, retry and empty states. Wrap writes and client-side preparation in `useOpsMutation`. Show progress at the action, disable conflicting controls and surface the result.
+- Use `OpsListTransition` with stable keys for collections. Keep the group mounted as its last item leaves. Use `OpsRowMenu` for secondary actions.
+- Keep the sidebar focused on business records. The member’s name opens **Account settings**. Keep preferences under **Account**, invitations under **Team**, and the skill and personal tokens under **Agents**. Restore search, pagination and focus when the dialog closes.
+- Put `ShortcutHint` on the existing control. Use `Ctrl/Cmd + K` for global search, `/` for page search, `N` to create and `Ctrl/Cmd + Enter` to submit. Respect typing, open dialogs and shortcut preferences. Verify tooltips and `aria-keyshortcuts`.
+- Check SQL triggers and `shared/live-events.ts`. PostgreSQL notifies after commit. Send only the IDs needed for refresh, including former parents when moving a record. Update `app/utils/live-queries.ts` for all affected views. Avoid polling and refetching on focus. Test two members in independent browser contexts and an agent editing a record while a form is open.
 
-## Avant de livrer
+## Before delivery
 
-- Ajouter un test du comportement, une erreur attendue et les cas de concurrence ou de rattachement pertinents. Pour une nouvelle opération, enrichir `scripts/e2e.mjs` avec le parcours réel de l’agent et la relecture depuis la console.
-- Lancer `pnpm check`, `pnpm build` puis `pnpm test:e2e`. Le [README](README.md) indique les prérequis. Si le skill change, vérifier la copie extraite du ZIP servi par le build et son appel à `GET /agent`.
-- Relire le diff et rechercher les données privées. Indiquer ce qui est vérifié localement, ce qui a été exécuté en CI et ce qui reste à déployer. Pour chaque changement, expliquer comment le vérifier dans l’application avec des données fictives. Ne publier ni le projet ni les données sans demande explicite.
+- Add a behavior test, an expected failure and relevant concurrency or relationship cases. For a new operation, extend `scripts/e2e.mjs` to perform the action as an agent and verify it through the UI.
+- Run `pnpm check`, `pnpm build` and `pnpm test:e2e`. The [README](README.md) lists prerequisites. If the skill changes, check the installed copy from the ZIP served by the build and its call to `GET /agent`.
+- Review the diff for private data. Distinguish local checks from CI and deployment status. Explain how to verify each change with fictional data. Publish code or data only when explicitly requested.

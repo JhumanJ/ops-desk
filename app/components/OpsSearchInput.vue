@@ -24,7 +24,7 @@ const search = defineModel<string>({ required: true })
       :maxlength="maxlength" class="min-w-0" :class="widths[width]"
       :ui="{ base: width === 'toolbar' ? 'h-10 sm:h-9 font-medium placeholder:text-sm placeholder:text-muted' : 'max-sm:h-10' }">
       <template v-if="clearable && search" #trailing>
-        <UButton size="xs" color="neutral" variant="link" icon="i-lucide-x" aria-label="Effacer la recherche" @click="search = ''" />
+        <UButton size="xs" color="neutral" variant="link" icon="i-lucide-x" aria-label="Clear search" @click="search = ''" />
       </template>
     </UInput>
   </ShortcutHint>

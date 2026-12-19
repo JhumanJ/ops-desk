@@ -9,7 +9,7 @@ const batchMs = 120
 let streamCount = 0
 
 export default defineEventHandler(async event => {
-  if (getMethod(event) !== 'GET') throw createError({ statusCode: 405, statusMessage: 'Methode non autorisee' })
+  if (getMethod(event) !== 'GET') throw createError({ statusCode: 405, statusMessage: 'Method not allowed' })
   const actor = await requireActor(event)
   const expiresAt = actor.expires_at.getTime()
   const expectedSession = getQuery(event).session
@@ -17,7 +17,7 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 401, statusMessage: 'Session changed' })
   }
   if (streamCount >= maxStreams) {
-    throw createError({ statusCode: 503, statusMessage: 'Trop de flux actifs' })
+    throw createError({ statusCode: 503, statusMessage: 'Too many active streams' })
   }
 
   const response = event.node.res

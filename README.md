@@ -1,71 +1,71 @@
 # Ops Desk
 
-Un point de départ pour construire l’outil interne de votre équipe avec un agent de développement. Vous pouvez déjà suivre un client, retrouver les participants à une réunion, attribuer une tâche et voir son avancement en direct.
+Build an internal app for your team with a coding agent. Start with a working directory, client records, tasks and meetings. Assign a task, link it to a meeting and watch a teammate complete it in real time.
 
-**[Premières modifications](docs/premieres-modifications.md)** · **[Architecture](docs/architecture.md)** · **[API et agents](docs/agents.md)** · **[Sécurité](SECURITY.md)**
+**[First changes](docs/first-changes.md)** · **[Architecture](docs/architecture.md)** · **[API and agents](docs/agents.md)** · **[Security](SECURITY.md)**
 
-## Créer votre propre application
+## Create your own app
 
-1. Sur GitHub, cliquez sur **Use this template → Create a new repository**. Choisissez un nom et la visibilité **Private** pour votre entreprise. Votre copie a [son propre historique](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
-2. Ouvrez votre copie sur votre ordinateur dans votre éditeur ou votre outil de développement assisté.
-3. Donnez ce message à votre agent.
+1. On GitHub, click **Use this template → Create a new repository**. Pick a name and choose **Private** for your company. Your copy has [its own history](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+2. Clone your new repository and open it in your editor or coding agent.
+3. Give your coding agent this prompt.
 
-> Lis AGENTS.md et le README. Je veux tester l’application sur mon ordinateur. Vérifie les prérequis, installe les dépendances et démarre la copie locale. Préserve les données et réglages existants. Donne-moi l’adresse et la commande pour créer mon premier compte dans un terminal privé. Ne crée aucun jeton. Une fois l’application lancée, demande-moi quel processus de mon entreprise je veux simplifier en premier. Ne publie rien.
+> Read AGENTS.md and the README. I want to try the app on my computer. Check the prerequisites, install dependencies and start my local copy. Preserve any existing data and settings. Give me the URL and the command to create my first account in a private terminal. Do not create any tokens. Once the app is running, ask me which business process I want to simplify first. Keep everything local.
 
-Le développement local ne demande aucune clé d’API. Le [skill Ops Desk](skills/ops-desk/SKILL.md) sert ensuite à un agent qui travaille **sur les données de l’équipe**. L’agent qui développe l’application suit [AGENTS.md](AGENTS.md).
+You can develop the app without an API key. A coding agent follows [AGENTS.md](AGENTS.md). If you later want an agent to **work with your team’s data**, install the [Ops Desk skill](skills/ops-desk/SKILL.md) and give it a dedicated token.
 
-> **Avant de saisir des données réelles** — Une installation correspond à une équipe de confiance. Tous les membres voient les fiches, les notes et les enregistrements. Lisez les [limites d’accès et les précautions de mise en ligne](SECURITY.md).
+> **Before entering real data** — Each installation serves one trusted team. All members can see the records, notes and recordings. Review the [access model and deployment checklist](SECURITY.md) before going live.
 
-## Démarrer avec une base vide
+## Start with an empty database
 
-Installez Node 24 à partir de la version indiquée dans [`.nvmrc`](.nvmrc), pnpm 10.28.1 et Docker avec Compose. Démarrez Docker. À la racine du projet, lancez ces commandes.
+Install Node 24 using the version in [`.nvmrc`](.nvmrc), pnpm 10.28.1 and Docker with Compose. Start Docker, then run these commands from the project root.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm local
 ```
 
-Au premier lancement, `pnpm local` crée un fichier `.env` privé, un mot de passe aléatoire et un volume PostgreSQL dédié. La commande démarre la base, applique les migrations et lance l’application. L’adresse habituelle est [127.0.0.1:3030](http://127.0.0.1:3030). Si le port est occupé, utilisez l’adresse affichée. Les lancements suivants réutilisent la même configuration.
+On first launch, `pnpm local` creates a private `.env` file, generates a random password and sets up a dedicated PostgreSQL volume. It starts the database, applies migrations and launches the app. Open [127.0.0.1:3030](http://127.0.0.1:3030) or use the URL printed in your terminal if that port was busy. Subsequent launches reuse the same settings.
 
-**Premier compte** — Dans un second terminal privé, à la racine du même projet, remplacez l’adresse d’exemple par la vôtre.
+**Create your first account** — Open a second private terminal in the project root. Replace the example address with your own.
 
 ```sh
-pnpm invite moi@example.org --admin
+pnpm invite you@example.org --admin
 ```
 
-Ouvrez le lien à usage unique affiché dans votre terminal. Choisissez votre nom et une phrase de passe d’au moins 15 caractères, puis connectez-vous. Le lien expire après 48 heures. Gardez-le hors des conversations et des captures. Aucun e-mail n’est envoyé automatiquement.
+Open the single-use link printed in the terminal. Enter your name, choose a passphrase of at least 15 characters and sign in. The link expires in 48 hours. Keep it out of chats and screenshots. The app does not send email automatically.
 
-**Revenir demain** — Arrêtez le serveur avec `Ctrl+C`. Pour arrêter la base en conservant son volume, utilisez `docker compose stop`. Relancez le tout avec `pnpm local`. Conservez votre `.env` privé avec votre sauvegarde.
+**Stop and restart** — Press `Ctrl+C` to stop the app. Run `docker compose stop` to stop the database and keep its volume. Run `pnpm local` to start both again. Keep a private backup of your `.env`.
 
 <details>
-<summary>J’ai déjà une base PostgreSQL ou un fichier .env</summary>
+<summary>I already have PostgreSQL or an existing .env file</summary>
 
-Avec PostgreSQL 15 ou ultérieur, réservez une base au développement. Partez de [`.env.example`](.env.example) si vous n’avez aucun `.env`. Indiquez la bonne `DATABASE_URL` et l’origine exacte `APP_ORIGIN`, sans barre finale. `PORT` doit correspondre. Les identifiants d’exemple servent au développement local.
+Use a dedicated development database on PostgreSQL 15 or later. If you have no `.env`, copy [`.env.example`](.env.example) to `.env`. Set `DATABASE_URL` and the exact `APP_ORIGIN` without a trailing slash. Match `PORT` to the origin. The sample credentials are for local development only.
 
-Vérifiez la cible avant `pnpm db:migrate`, puis exécutez `pnpm dev`. La commande d’invitation reste la même. `pnpm local` est réservée au serveur de développement fourni par Compose.
+Check which database you are targeting before running `pnpm db:migrate`. Then run `pnpm dev` and use the same invitation command as above. The `pnpm local` command is reserved for the development database provided by Compose.
 
 </details>
 
-## Essayer les fonctionnalités
+## Try it out
 
-| Votre objectif | Où commencer |
+| Goal | Where to start |
 | --- | --- |
-| Suivre un prospect | Dans **Contacts → Organisations**, créez une entreprise et ajoutez des personnes. **Ajouter aux clients** conserve les liens et l’historique. Une personne peut aussi rester indépendante. |
-| Partager le suivi | Dans **Tâches**, attribuez une action à un membre, ajoutez une échéance et un client. Le filtre **Tous les statuts** permet de rouvrir une tâche terminée. |
-| Garder une trace d’une réunion | Depuis une fiche, cliquez sur **Nouveau meeting**. Ajoutez un compte rendu Markdown, une transcription, des fichiers audio ou vidéo et des commentaires. Une réunion interne peut rester sans client. |
-| Essayer le temps réel | Ouvrez les tâches dans deux fenêtres. Créez une tâche dans la première et terminez-la dans la seconde. Les listes se mettent à jour sans rechargement. Une modification concurrente préserve le brouillon. |
-| Inviter un collègue | Cliquez sur votre nom puis **Équipe**. Un administrateur peut créer un lien personnel. Pour un collègue à distance, votre instance doit être accessible à son navigateur. |
-| Donner une mission à un agent | Dans **Votre nom → Agents**, téléchargez le skill et créez un jeton dédié. **Autoriser l’écriture** est coché par défaut. Décochez cette option pour une consultation. Suivez le [guide d’installation](docs/agents.md). |
+| Track a prospect | Open **Contacts → Organizations**, create a company and add people. **Add to clients** keeps the existing links and history. You can also add people without an organization. |
+| Assign work | In **Tasks**, choose an assignee, due date and client. Select **All statuses** to find and reopen a completed task. |
+| Keep meeting records | Click **New meeting** on a record. Add Markdown notes, a transcript, audio or video files and comments. Internal meetings can have no client. |
+| Try real-time updates | Open **Tasks** in two windows. Create a task in the first and complete it in the second. Both lists update without a reload. If edits conflict, your draft stays available. |
+| Invite a teammate | Click your name and select **Team**. Administrators can create a personal invitation link. Remote teammates need an instance they can reach from their browsers. |
+| Connect an agent | Click your name and select **Agents**. Download the skill and create a dedicated token. **Allow write access** is checked by default. Clear it for read-only access. Follow the [installation guide](docs/agents.md). |
 
-`Ctrl/Cmd + K` ouvre la recherche globale. `/` cherche dans la page, `N` crée une fiche, `Ctrl/Cmd + Entrée` valide le formulaire actif. Tapez `@` pour lier une fiche dans un texte. Les préférences sont dans **Votre nom → Compte**.
+Use `Ctrl/Cmd + K` to search the workspace, `/` to search the current page, `N` to create a record and `Ctrl/Cmd + Enter` to submit a form. Type `@` to mention a record. Click your name and open **Account** to change your preferences.
 
-## Adapter le modèle à votre activité
+## Make it yours
 
-Commencez par un besoin concret, par exemple « Chaque lundi, je veux voir les clients à rappeler et la date du dernier échange ». Le [guide des premières modifications](docs/premieres-modifications.md) propose des demandes à copier, des critères de vérification et un exemple de projet plus ambitieux.
+Start with a specific need, such as “Every Monday, show me which clients to follow up with and when we last spoke.” The [first changes guide](docs/first-changes.md) has prompts you can copy, ways to check the results and a larger example.
 
-L’application utilise Nuxt 4, Vue, Nuxt UI, Nitro, TypeScript, Zod et PostgreSQL. Il n’y a aucun compte préinstallé. L’interface et les agents appellent les mêmes routes [`/api/v1`](docs/openapi.json). Le [guide d’architecture](docs/architecture.md) suit une écriture du formulaire à la base et explique comment ajouter un champ. Le serveur distribue le skill lors du build. Les [copies installées vérifient les mises à jour](docs/agents.md#distribuer-une-évolution) lors de leur utilisation.
+The app uses Nuxt 4, Vue, Nuxt UI, Nitro, TypeScript, Zod and PostgreSQL. It ships without user accounts. The UI and agents call the same [`/api/v1` endpoints](docs/openapi.json). The [architecture guide](docs/architecture.md) traces a change from the form to the database and walks through adding a field. Each build bundles the skill. [Installed copies check for updates](docs/agents.md#distribute-an-update) when used.
 
-## Vérifier les changements
+## Verify changes
 
 ```sh
 pnpm check
@@ -74,19 +74,19 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-`pnpm check` vérifie le contrat OpenAPI, les types et les tests unitaires. Les tests de bout en bout utilisent Chromium, `unzip` et un PostgreSQL **local** autorisant la création de bases. `pnpm local` prépare cette configuration. Une autre instance locale peut être indiquée via `TEST_DATABASE_URL`.
+`pnpm check` checks the OpenAPI specification, TypeScript and unit tests. End-to-end tests need Chromium, `unzip` and a **local** PostgreSQL account that can create databases. `pnpm local` sets this up for you. Use `TEST_DATABASE_URL` to point to a different local test server.
 
-La suite crée une base temporaire, vérifie la migration de données fictives, teste les parcours de deux utilisateurs et d’agents, les médias et la mise à jour du skill. Elle supprime uniquement sa base de test. [GitHub Actions](.github/workflows/check.yml) reprend ces contrôles à chaque envoi de code et pull request.
+The suite creates a temporary database, migrates fictional records and exercises two users, agents, media playback and skill updates. It drops only the test database. [GitHub Actions](.github/workflows/check.yml) runs these checks on pushes and pull requests.
 
-## En cas de blocage
+## Troubleshooting
 
-| Symptôme | Premier contrôle |
+| Symptom | First check |
 | --- | --- |
-| Docker ne répond pas | Démarrez Docker et vérifiez `docker compose version`. En cas d’épuisement des réseaux, consultez le [dépannage local](docs/premieres-modifications.md#dépannage-local). |
-| Lien expiré ou origine refusée | Rouvrez l’adresse exacte indiquée par le terminal. Évitez d’alterner entre `localhost` et `127.0.0.1`. Recréez une invitation non utilisée avec la commande initiale. |
-| Un port enregistré est occupé | Identifiez le programme qui l’utilise. Le [guide local](docs/premieres-modifications.md#dépannage-local) explique quels réglages garder cohérents. |
-| Le temps réel ne marche plus après déploiement | Vérifiez le flux `/api/v1/events`, le proxy et la connexion PostgreSQL dédiée à `LISTEN`. Consultez la [checklist de déploiement](SECURITY.md#mettre-en-ligne). |
+| Docker is unavailable | Start Docker and check `docker compose version`. If Docker has run out of networks, see [local troubleshooting](docs/first-changes.md#local-troubleshooting). |
+| An invitation expired or the origin was rejected | Use the exact URL printed in the terminal. Avoid switching between `localhost` and `127.0.0.1`. Reissue an unused invitation with the original command. |
+| A saved port is in use | Identify the program using it. See [which settings to change together](docs/first-changes.md#local-troubleshooting). |
+| Live updates stop after deployment | Check `/api/v1/events`, the reverse proxy and the PostgreSQL connection used for `LISTEN`. See the [deployment checklist](SECURITY.md#deploy-your-instance). |
 
-## Licence
+## License
 
-Le projet est distribué sous [licence MIT](LICENSE). Conservez la notice et le texte de la licence dans les copies du logiciel.
+Ops Desk is available under the [MIT License](LICENSE). Keep the copyright and permission notices in copies of the software.

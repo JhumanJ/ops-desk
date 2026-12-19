@@ -48,7 +48,7 @@ const extra = ref(!!form.value.source_url)
 const preview = ref(false)
 const transcript = ref(props.editTranscript)
 const plainText = computed(() => form.value.notes.length > 100_000)
-const submitLabel = original ? 'Enregistrer' : 'Créer le meeting'
+const submitLabel = original ? 'Save' : 'Create meeting'
 
 function values(): MeetingInput {
   const { duration, ...draft } = form.value
@@ -67,13 +67,13 @@ async function save() {
   if (original && !Object.keys(body).length) return emit('cancel')
   const payload = original ? meetingPatchInput.safeParse({ ...body, version: original.version }) : meetingInput.safeParse(body)
   if (!payload.success) {
-    error.value = payload.error.issues[0]?.message ?? 'Vérifiez les champs du meeting.'
+    error.value = payload.error.issues[0]?.message ?? 'Check the meeting details.'
     return
   }
   const saved = await run(() => original
     ? $fetch<MeetingDetail>(`/api/v1/meetings/${original.id}`, { method: 'PATCH', body: payload.data })
     : $fetch<MeetingDetail>('/api/v1/meetings', { method: 'POST', body: payload.data }),
-  original ? 'Meeting mis à jour' : 'Meeting créé')
+  original ? 'Meeting updated' : 'Meeting created')
   if (saved) emit('saved', saved)
 }
 </script>
@@ -81,17 +81,17 @@ async function save() {
 <template>
   <form :aria-busy="busy" class="space-y-4" @submit.prevent="save">
     <fieldset class="min-w-0 space-y-4" :disabled="busy">
-      <UFormField label="Titre" required>
-        <UInput v-model="form.title" class="w-full" maxlength="500" required autofocus placeholder="Objet du meeting" />
+      <UFormField label="Title" required>
+        <UInput v-model="form.title" class="w-full" maxlength="500" required autofocus placeholder="Meeting title" />
       </UFormField>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-[1.2fr_1fr_0.85fr_1.2fr]">
         <UFormField label="Date" class="min-w-0">
           <UInput v-model="form.occurred_on" type="date" class="w-full" :ui="{ base: 'min-w-0' }" />
         </UFormField>
-        <UFormField label="Heure de Paris" class="min-w-0">
+        <UFormField label="Paris time" class="min-w-0">
           <UInput v-model="form.start_time" type="time" class="w-full" :ui="{ base: 'min-w-0' }" />
         </UFormField>
-        <UFormField label="Durée (min)" class="min-w-0">
+        <UFormField label="Duration (min)" class="min-w-0">
           <UInput v-model="form.duration" type="number" min="1" max="10080" step="1" placeholder="30" class="w-full" />
         </UFormField>
         <UFormField label="Type" class="min-w-0">
@@ -103,49 +103,49 @@ async function save() {
           <UFormField v-for="field in fields" :key="field.key" class="min-w-0" :label="field.label">
             <USelectMenu v-model="form[field.input]" :items="field.items" value-key="value" multiple :disabled="busy"
               :icon="field.icon" class="w-full min-w-0" :ui="{ content: 'min-w-[min(18rem,calc(100vw-2rem))]' }"
-              :filter-fields="['label', 'description']" :search-input="{ placeholder: 'Rechercher…' }"
-              :placeholder="field.key === 'organizations' ? 'Organisation ou client' : 'Ajouter…'">
-              <template #empty>Aucun résultat</template>
+              :filter-fields="['label', 'description']" :search-input="{ placeholder: 'Search…' }"
+              :placeholder="field.key === 'organizations' ? 'Organization or client' : 'Add…'">
+              <template #empty>No results</template>
             </USelectMenu>
           </UFormField>
-          <UFormField v-if="extra" label="Lien source" class="min-w-0 sm:col-span-2">
+          <UFormField v-if="extra" label="Source URL" class="min-w-0 sm:col-span-2">
             <UInput v-model="form.source_url" type="url" maxlength="2048" placeholder="https://" class="w-full" />
           </UFormField>
         </div>
         <UButton type="button" color="neutral" variant="link" size="xs" class="mt-1 px-0"
-          label="Lien source" :aria-expanded="extra" :icon="extra ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+          label="Source URL" :aria-expanded="extra" :icon="extra ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
           @click="extra = !extra" />
       </OpsState>
       <div class="space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-1">
           <UFieldGroup>
-            <UButton type="button" size="sm" label="Compte rendu" color="neutral" :variant="transcript ? 'outline' : 'soft'"
+            <UButton type="button" size="sm" label="Meeting notes" color="neutral" :variant="transcript ? 'outline' : 'soft'"
               :aria-pressed="!transcript" @click="transcript = false" />
-            <UButton type="button" size="sm" label="Transcription" color="neutral" :variant="transcript ? 'soft' : 'outline'"
+            <UButton type="button" size="sm" label="Transcript" color="neutral" :variant="transcript ? 'soft' : 'outline'"
               :aria-pressed="transcript" @click="transcript = true" />
           </UFieldGroup>
           <UButton v-if="!transcript" type="button" size="xs" color="neutral" variant="ghost" :aria-pressed="preview"
-            :label="preview ? 'Écrire' : 'Aperçu'" :icon="preview ? 'i-lucide-pencil' : 'i-lucide-eye'" @click="preview = !preview" />
+            :label="preview ? 'Write' : 'Preview'" :icon="preview ? 'i-lucide-pencil' : 'i-lucide-eye'" @click="preview = !preview" />
         </div>
-        <UTextarea v-if="transcript" v-model="form.transcript" aria-label="Transcription" placeholder="Coller la transcription du meeting…"
+        <UTextarea v-if="transcript" v-model="form.transcript" aria-label="Transcript" placeholder="Paste the meeting transcript…"
           :rows="9" :maxlength="meetingTranscriptMaxLength" class="w-full" />
         <div v-else-if="preview" class="min-h-36 overflow-auto rounded-md border border-default p-3 text-sm">
           <MarkdownPreview v-if="form.notes" :markdown="form.notes" />
-          <p v-else class="text-muted">Aucun compte rendu.</p>
+          <p v-else class="text-muted">No meeting notes.</p>
         </div>
-        <UTextarea v-else-if="plainText" v-model="form.notes" aria-label="Compte rendu" :rows="9" :maxlength="meetingNotesMaxLength" class="w-full" />
-        <MentionComposer v-else v-model="form.notes" aria-label="Compte rendu" :disabled="busy" :rows="6" class="w-full"
-          placeholder="Décisions, prochaines étapes… Utilisez @ pour mentionner une personne ou une fiche." :maxlength="meetingNotesMaxLength" />
+        <UTextarea v-else-if="plainText" v-model="form.notes" aria-label="Meeting notes" :rows="9" :maxlength="meetingNotesMaxLength" class="w-full" />
+        <MentionComposer v-else v-model="form.notes" aria-label="Meeting notes" :disabled="busy" :rows="6" class="w-full"
+          placeholder="Decisions and next steps… Type @ to mention a person or record." :maxlength="meetingNotesMaxLength" />
         <p v-if="transcript" class="text-xs text-muted">
-          Conservez les repères comme [00:30] pour synchroniser la lecture. Vous pouvez aussi joindre un fichier SRT, VTT, TXT ou JSON à segments.
-          Pour un fichier TXT ou JSON, incluez « transcript » dans son nom pour l’ouvrir automatiquement.
+          Keep timestamps like [00:30] for synchronized playback. You can also attach an SRT, VTT, TXT or segmented JSON file.
+          Include “transcript” in the name of a TXT or JSON file to open it automatically.
         </p>
       </div>
       <MeetingFiles v-model:files="files" editable :disabled="busy" @uploading="uploading = $event" />
     </fieldset>
     <UAlert v-if="error" color="error" variant="subtle" :title="error" />
     <div class="flex justify-end gap-2">
-      <UButton label="Annuler" color="neutral" variant="ghost" :disabled="busy" @click="emit('cancel')" />
+      <UButton label="Cancel" color="neutral" variant="ghost" :disabled="busy" @click="emit('cancel')" />
       <ShortcutHint shortcut="Enter">
         <UButton type="submit" :label="submitLabel" :loading="saving" :disabled="busy" />
       </ShortcutHint>

@@ -1,58 +1,60 @@
-# Structure et extensions
+# Architecture and extensions
 
-## Suivre une modification de tâche
+## Follow a task update
 
-La personne ouvre `app/pages/[collection]/[id].vue`. `useRecord` récupère la version courante. `RecordEditor.vue` initialise son brouillon une fois, extrait les champs modifiés et envoie un `PATCH /api/v1/tasks/{id}`. Un agent envoie le même JSON avec son propre jeton.
+A user opens `app/pages/[collection]/[id].vue`. `useRecord` fetches the current version. `RecordEditor.vue` initializes the draft once, extracts the changed fields and sends `PATCH /api/v1/tasks/{id}`. An agent sends the same JSON with its own token.
 
-Le handler `server/api/v1/[...path].ts` contrôle l’identité et le verbe. `server/domain/records.ts` valide le corps, exécute un `UPDATE … WHERE id = … AND version = …` et enregistre les noms des champs touchés dans `activity`. L’API renvoie la fiche relue. L’historique identifie les acteurs et les champs. Il ne contient pas les anciennes valeurs.
+The handler in `server/api/v1/[...path].ts` checks the identity and HTTP method. `server/domain/records.ts` validates the body, runs `UPDATE … WHERE id = … AND version = …` and records the changed field names in `activity`. The API reads back the record and returns it. The history identifies the actors and fields without storing previous values.
 
-Le déclencheur SQL diffuse les anciens et nouveaux identifiants après validation de la transaction. Un seul écouteur PostgreSQL par processus relaie ces événements sur `/api/v1/events`. Les onglets utilisent un SharedWorker si possible. `useOpsLive` regroupe les changements et `affectsQuery` sélectionne les clés touchées. La liste des tâches et les compteurs des deux clients se mettent donc à jour après un déplacement.
+A SQL trigger sends the previous and current IDs once the transaction commits. One PostgreSQL listener per process relays events over `/api/v1/events`. Browser tabs share a SharedWorker when available. `useOpsLive` batches changes and `affectsQuery` selects the affected keys. Moving a task updates its list and both clients’ counts.
 
-Lors d’une coupure, la reconnexion envoie `reset`. Les vues actives relisent l’état courant. Le flux ne contient ni texte ni fichier. Les brouillons restent locaux. Si deux personnes enregistrent la même version, la seconde reçoit un conflit et peut comparer son brouillon. Il n’y a pas de fusion automatique du texte.
+When a connection recovers, the stream sends `reset` and active views fetch the current state. Events contain no record text or files. Drafts remain local. If two people save the same version, the second gets a conflict and can compare their draft with the latest record. The app does not merge text automatically.
 
-## Répartition des responsabilités
+## Where code belongs
 
-| Emplacement | Responsabilité |
+| Location | Responsibility |
 | --- | --- |
-| `db/migrations/` | Contraintes, références, index, notifications |
-| `shared/records.ts` et `shared/meetings.ts` | Champs, statuts, validateurs Zod, types et filtres |
-| `server/domain/` | Logique applicative et transactions, sans dépendance au navigateur |
-| `server/api/v1/` | Contrat HTTP partagé entre l’équipe et ses agents |
-| `server/api/auth/` et `server/api/account/` | Sessions, invitations et jetons personnels |
-| `app/components/` et `app/pages/` | Affichage, navigation, formulaires et accessibilité |
-| `app/composables/` et `app/utils/` | Lectures, mutations, invalidations et présentation |
-| `skills/ops-desk/` | Instructions et client autonome distribués aux agents |
+| `db/migrations/` | Constraints, references, indexes and notifications |
+| `shared/records.ts` and `shared/meetings.ts` | Fields, statuses, Zod validators, types and filters |
+| `server/domain/` | Business logic and transactions independent of the browser |
+| `server/api/v1/` | HTTP API shared by team members and agents |
+| `server/api/auth/` and `server/api/account/` | Sessions, invitations and personal tokens |
+| `app/components/` and `app/pages/` | Layout, navigation, forms and accessibility |
+| `app/composables/` and `app/utils/` | Queries, mutations, refresh logic and formatting |
+| `skills/ops-desk/` | Instructions and standalone API client distributed to agents |
 
-## Annuaire, clients et meetings
+## Directory, clients and meetings
 
-`organizations` est la table de référence. `clients` est une vue modifiable de son sous-ensemble `is_client`. La migration 003 conserve les clés existantes et l’historique. Une promotion passe par `server/domain/records.ts`, avec contrôle de version. `contacts.organization_id` est facultatif. Pour les anciens consommateurs de l’API, `client_id` est renvoyé quand la personne est rattachée au portefeuille.
+`organizations` is the source table. `clients` is an updatable view of rows with `is_client` set. Migration 003 preserves existing keys and history. `server/domain/records.ts` checks the version before converting an organization to a client. `contacts.organization_id` is optional. For compatibility, the API also returns `client_id` when the person belongs to a client organization.
 
-Les identifiants d’un contact et d’un client sur une tâche sont indépendants. Cela permet de suivre aussi un fournisseur externe. Une adresse e-mail de contact renseignée est unique, sans distinction de casse. Les noms peuvent se répéter. Les tâches terminées et les fiches archivées restent accessibles par leur URL.
+A task can link to a client and a separate contact, such as a supplier. Contact email addresses, when supplied, must be unique regardless of case. Names can repeat. Completed tasks and archived records remain accessible by URL.
 
-`server/domain/meetings.ts` sépare les organisations explicitement choisies des liens déduits des personnes et des tâches. La table de liaison fige leur organisation au premier rattachement. La vue `meeting_all_organizations` agrège les deux sources sans doublon. Une modification omettant un tableau en conserve les liens, le tableau vide les retire tous. Relire la version et les associations avant d’envoyer une modification. Les listes filtrées de `RelatedMeetings` partagent le même chargement que la page principale. Les notifications rafraîchissent aussi les anciennes fiches liées.
+`server/domain/meetings.ts` separates explicitly selected organizations from those inferred from people and tasks. The link table captures each related organization when the link is first made. The `meeting_all_organizations` view combines both sources without duplicates. Leaving an array out of an update preserves the links. Sending an empty array clears them. Read the version and relationships before submitting an edit. Filtered `RelatedMeetings` lists use the same queries as the main page. Notifications also refresh previously linked records.
 
-Les pièces sont stockées dans `meeting_files`. Le serveur détermine le type à partir du contenu, contrôle l’accès au fichier et ne lit que les octets demandés pour une plage valide. Une pièce ne peut appartenir qu’à un meeting ou à un de ses commentaires. La suppression de son propriétaire supprime aussi le fichier. Les lecteurs de transcription dans `app/utils/` gardent le texte original et désactivent la synchronisation si les repères sont incohérents. Utiliser des médias synthétiques pour les tests.
+Attachments live in `meeting_files`. The server identifies media from the content, checks file access and reads the requested bytes for a valid range. An attachment belongs to one meeting or one comment. Deleting its owner also deletes the file. The transcript readers in `app/utils/` preserve the original text and turn off synchronization when cues conflict. Use synthetic media for tests.
 
-## Exemple concret — ajouter le secteur d’activité
+The interface uses English labels and US English date formatting. API dates use `YYYY-MM-DD`. Meeting start times use Paris time and are stored as wall-clock values. If you change the team’s time zone, decide how to interpret existing times and update the form, calendar and skill together.
 
-Supposons que l’équipe veuille filtrer ses clients par secteur. Un champ optionnel suffit pour commencer.
+## Example — add a client industry
 
-1. Créer `db/migrations/005-client-sector.sql`, ou le prochain numéro libre.
+Suppose the team wants to filter clients by industry. Start with one optional field.
+
+1. Create `db/migrations/005-client-industry.sql` or use the next available number.
 
 ```sql
-ALTER TABLE organizations ADD COLUMN sector text;
-CREATE INDEX organizations_sector_idx ON organizations(sector);
+ALTER TABLE organizations ADD COLUMN industry text;
+CREATE INDEX organizations_industry_idx ON organizations(industry);
 CREATE OR REPLACE VIEW clients AS SELECT * FROM organizations WHERE is_client WITH LOCAL CHECK OPTION;
 ```
 
-2. Dans `shared/records.ts`, ajouter `sector: z.string().trim().min(1).max(100).nullable()` au schéma `client`. Les schémas de création et de modification sont dérivés de ce schéma. Ajouter `sector: z.string().trim().min(1).max(100).optional()` à `filters.clients` pour la recherche exacte.
-3. Dans les projections `clients` et `organizations` de `server/domain/records.ts`, ajouter `r.sector` aux colonnes retournées et, si souhaité, aux champs de recherche libre. La boucle des filtres d’égalité gère déjà les champs validés portant le nom d’une colonne. Pour un filtre calculé, écrire une condition dédiée avec paramètre lié.
-4. Dans `app/components/RecordEditor.vue`, initialiser `draft.sector` depuis la fiche client, ajouter le champ dans le formulaire et transmettre `sector: draft.sector.trim() || null` dans la branche client de `payload()`. Afficher le secteur dans `app/pages/[collection]/[id].vue` et traduire son nom dans `fieldNames` pour l’historique.
-5. Dans `app/pages/[collection]/index.vue`, afficher le filtre pour les clients et envoyer `sector` à `useRecords` uniquement quand le filtre est renseigné. Remettre la pagination à 1 au changement de filtre. Les événements `organizations` couvrent les deux projections. Vérifier que le client sort bien de la liste quand son secteur change.
-6. Exécuter `pnpm db:migrate` et `pnpm openapi`. Ajouter un exemple `GET /clients?sector=Conseil` dans le skill. Couvrir création, lecture, filtrage, modification, effacement à `null` et refus d’écriture avec un jeton de lecture. Pour enchaîner des modifications dans `scripts/e2e.mjs`, reprendre à chaque étape la `version` renvoyée par la précédente. Vérifier qu’une ancienne version produit bien un conflit 409. Exécuter les vérifications du [README](../README.md).
+2. In `shared/records.ts`, add `industry: z.string().trim().min(1).max(100).nullable()` to the `client` schema. Both creation and update schemas derive from it. Add `industry: z.string().trim().min(1).max(100).optional()` to `filters.clients` for exact matching.
+3. In `server/domain/records.ts`, add `r.industry` to the fields returned by both the `clients` and `organizations` projections. Include it in free-text search if useful. The equality filter loop already handles validated fields that match column names. A calculated filter needs its own parameterized condition.
+4. In `app/components/RecordEditor.vue`, initialize `draft.industry` from the record, add the field to the form and send `industry: draft.industry.trim() || null` alongside `website` in `payload()`. Show it in `app/pages/[collection]/[id].vue` and add its display name to `fieldNames` for the activity history.
+5. In `app/pages/[collection]/index.vue`, display the client filter and pass `industry` to `useRecords` only when it has a value. Reset pagination to page 1 when the filter changes. Events for `organizations` cover both projections. Check that the client leaves the filtered list when the industry changes.
+6. Run `pnpm db:migrate` and `pnpm openapi`. Add a `GET /clients?industry=Manufacturing` example to the skill. Cover creation, reading, filtering, updates, clearing with `null` and rejection of writes with a read-only token. In `scripts/e2e.mjs`, use the previous response’s `version` for the next update. Verify that a stale version produces a 409 conflict. Run the [checks in the README](../README.md#verify-changes).
 
-## Quand créer un autre module
+## When to add a module
 
-Un objet avec identité, cycle de vie et interactions propres mérite généralement une table et des routes. Pour un module de devis, conserver `client_id` comme référence, définir les états et les transitions côté serveur, puis exposer les opérations à l’agent. Une conversion de devis en facture peut nécessiter un handler explicite, une transaction dédiée et une garantie contre les répétitions. Éviter d’ajouter ces règles aux composants d’interface ou au client du skill. Le contrôleur générique actuel est réservé aux opérations simples.
+A record with its own identity, lifecycle and interactions usually needs a table and routes. For quotes, keep `client_id` as the reference, define states and transitions on the server and expose the operations to agents. Converting a quote to an invoice may require a dedicated handler, a transaction and protection against retries creating duplicate invoices. Keep these rules in the domain layer. The generic controller handles simple operations.
 
-Les projections qui agrègent plusieurs objets ont besoin d’une clé de requête propre. Déclarer les événements qui les invalident et tester un déplacement d’un parent à un autre. Ne jamais envoyer de corps de note ni de coordonnées dans un événement de rafraîchissement.
+A view that combines several resources needs its own query key. Declare which events invalidate it and test moving a record between parents. Never put note contents or contact details in a refresh event.

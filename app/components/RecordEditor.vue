@@ -17,7 +17,7 @@ const choices = states[kind].map(value => ({ value, label: labels[value] }))
 const request = useRequestFetch()
 const team = useOpsQuery(['members'], signal => request<Member[]>('/api/v1/members', { signal }), { enabled: kind === 'tasks' })
 const people = computed(() => [
-  { value: 'none', label: 'Non attribuée' },
+  { value: 'none', label: 'Unassigned' },
   ...(team.data.value ?? []).map(member => ({ label: member.name, value: member.id })),
 ])
 // Snapshot only once. Live refreshes must never replace a draft or its base version.
@@ -61,7 +61,7 @@ async function save() {
     const item = source.data.value
     if (!item || item.kind !== 'organizations') return
     if (item.is_client) {
-      error.value = 'Cette organisation figure déjà dans les clients.'
+      error.value = 'This organization is already a client.'
       return
     }
     await run(async () => {
@@ -69,7 +69,7 @@ async function save() {
         method: 'POST', body: { version: item.version },
       })
       emit('saved', result)
-    }, 'Organisation ajoutée aux clients')
+    }, 'Organization added to clients')
     return
   }
   const data = payload()
@@ -86,56 +86,56 @@ async function save() {
       method: record ? 'PATCH' : 'POST', body: data,
     })
     emit('saved', result)
-  }, record ? 'Modifications enregistrées' : 'Création enregistrée')
+  }, record ? 'Changes saved' : 'Record created')
 }
 </script>
 
 <template>
-  <OpsModal v-model:open="opened" :busy="busy" :title="record ? 'Modifier la fiche' : section.newLabel"
+  <OpsModal v-model:open="opened" :busy="busy" :title="record ? 'Edit record' : section.newLabel"
     @update:open="!$event && emit('close')">
     <template #body>
       <form class="space-y-4" @submit.prevent="save">
         <UFieldGroup v-if="kind === 'clients' && !record">
           <UButton v-for="tab in [false,true]" :key="String(tab)" color="neutral" :disabled="busy"
-            :label="tab ? 'Depuis l’annuaire' : 'Nouvelle organisation'" :aria-pressed="fromDirectory === tab"
+            :label="tab ? 'From directory' : 'New organization'" :aria-pressed="fromDirectory === tab"
             :variant="fromDirectory === tab ? 'soft' : 'outline'" @click="fromDirectory = tab" />
         </UFieldGroup>
-        <UFormField v-if="fromDirectory" label="Organisation" help="Les personnes, les meetings et l’historique seront conservés.">
-          <RecordPicker v-model="existing" kind="organizations" label="Choisir une organisation" prospects />
+        <UFormField v-if="fromDirectory" label="Organization" help="People, meetings and activity history will be preserved.">
+          <RecordPicker v-model="existing" kind="organizations" label="Select an organization" prospects />
         </UFormField>
         <OpsState v-if="fromDirectory && source.error.value" :error="source.error.value" @retry="source.refresh()" />
         <fieldset v-if="!fromDirectory" :disabled="busy" class="min-w-0 space-y-4">
-          <UFormField :label="kind === 'tasks' ? 'Titre' : 'Nom'" name="name" required>
+          <UFormField :label="kind === 'tasks' ? 'Title' : 'Name'" name="name" required>
             <UInput v-model="draft.name" autofocus class="w-full" maxlength="200" required />
           </UFormField>
           <div class="grid gap-4 sm:grid-cols-2">
-            <UFormField label="Statut" name="status">
+            <UFormField label="Status" name="status">
               <USelect v-model="draft.status" :items="choices" class="w-full" />
             </UFormField>
-            <UFormField v-if="kind === 'clients' || kind === 'organizations'" label="Site web" name="website">
+            <UFormField v-if="kind === 'clients' || kind === 'organizations'" label="Website" name="website">
               <UInput v-model="draft.website" type="url" class="w-full" placeholder="https://" maxlength="1024" />
             </UFormField>
-            <UFormField v-if="kind === 'tasks'" label="Échéance" name="due_on">
+            <UFormField v-if="kind === 'tasks'" label="Due date" name="due_on">
               <UInput v-model="draft.due" type="date" class="w-full" />
             </UFormField>
-            <UFormField v-if="kind === 'contacts'" label="Fonction" name="role">
+            <UFormField v-if="kind === 'contacts'" label="Job title" name="role">
               <UInput v-model="draft.role" class="w-full" maxlength="200" />
             </UFormField>
             <template v-if="kind !== 'tasks'">
               <DirectoryValues v-model="draft.emails" type="email" />
               <DirectoryValues v-model="draft.phones" type="tel" />
-              <UFormField v-if="kind === 'contacts'" label="Organisation" name="organization" class="sm:col-span-2">
-                <RecordPicker v-model="draft.organization" kind="organizations" label="Choisir une organisation" />
+              <UFormField v-if="kind === 'contacts'" label="Organization" name="organization" class="sm:col-span-2">
+                <RecordPicker v-model="draft.organization" kind="organizations" label="Select an organization" />
               </UFormField>
             </template>
             <UFormField v-else label="Client" name="client" class="sm:col-span-2">
-              <RecordPicker v-model="draft.client" kind="clients" label="Choisir un client" />
+              <RecordPicker v-model="draft.client" kind="clients" label="Select a client" />
             </UFormField>
             <template v-if="kind === 'tasks'">
               <UFormField label="Contact" name="contact">
-                <RecordPicker v-model="draft.person" kind="contacts" label="Choisir un contact" />
+                <RecordPicker v-model="draft.person" kind="contacts" label="Select a contact" />
               </UFormField>
-              <UFormField label="Responsable" name="assignee">
+              <UFormField label="Assignee" name="assignee">
                 <USelect v-model="draft.assignee" :items="people" :loading="team.isFetching.value" class="w-full" />
                 <OpsState v-if="team.error.value" :error="team.error.value" @retry="team.refresh()" />
               </UFormField>
@@ -143,14 +143,14 @@ async function save() {
           </div>
           <UFormField :label="kind === 'tasks' ? 'Description' : 'Notes'" name="notes">
             <MentionComposer v-model="draft.text" :rows="4" :maxlength="12000"
-              :aria-label="kind === 'tasks' ? 'Description' : 'Notes'" placeholder="Markdown · @ pour mentionner une fiche" />
+              :aria-label="kind === 'tasks' ? 'Description' : 'Notes'" placeholder="Markdown · Type @ to mention a record" />
           </UFormField>
         </fieldset>
         <UAlert v-if="error" role="alert" :title="error" color="error" variant="soft" />
         <div class="flex justify-end gap-2">
-          <UButton label="Annuler" color="neutral" variant="outline" :disabled="busy" @click="emit('close')" />
-          <ShortcutHint shortcut="Enter" text="Enregistrer">
-            <UButton type="submit" :label="record ? 'Enregistrer' : fromDirectory ? 'Ajouter aux clients' : 'Créer'" :loading="busy || source.isFetching.value" :disabled="fromDirectory ? !source.data.value : !draft.name.trim()" />
+          <UButton label="Cancel" color="neutral" variant="outline" :disabled="busy" @click="emit('close')" />
+          <ShortcutHint shortcut="Enter" text="Save">
+            <UButton type="submit" :label="record ? 'Save' : fromDirectory ? 'Add to clients' : 'Create'" :loading="busy || source.isFetching.value" :disabled="fromDirectory ? !source.data.value : !draft.name.trim()" />
           </ShortcutHint>
         </div>
       </form>

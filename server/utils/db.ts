@@ -11,7 +11,7 @@ export const pool = new pg.Pool({
 })
 
 pool.on('error', () => {
-  console.error('Une connexion PostgreSQL inactive a échoué')
+  console.error('An idle PostgreSQL connection failed')
 })
 
 export async function transaction<T>(work: (db: pg.PoolClient) => Promise<T>) {

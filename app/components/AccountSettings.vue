@@ -7,8 +7,8 @@ const saving = ref(false)
 const { busy: signingOut, error, run } = useOpsMutation()
 const busy = computed(() => saving.value || signingOut.value)
 const tabs = [
-  { label: 'Compte', value: 'account', slot: 'account', icon: 'i-lucide-user-round' },
-  { label: 'Équipe', value: 'team', slot: 'team', icon: 'i-lucide-users' },
+  { label: 'Account', value: 'account', slot: 'account', icon: 'i-lucide-user-round' },
+  { label: 'Team', value: 'team', slot: 'team', icon: 'i-lucide-users' },
   { label: 'Agents', value: 'agents', slot: 'agents', icon: 'i-lucide-bot' },
 ] as const
 const items = computed(() => tabs.map(tab => ({ ...tab, disabled: busy.value })))
@@ -37,20 +37,20 @@ function selectTab(value: string | number) {
 async function logout() {
   await run(async () => {
     await $fetch('/api/auth/logout', { method: 'POST', body: {} })
-    window.location.replace('/connexion')
+    window.location.replace('/login')
   })
 }
 </script>
 
 <template>
-  <OpsModal v-model:open="open" title="Réglages du compte" :busy="busy" close-label="Fermer les réglages du compte">
+  <OpsModal v-model:open="open" title="Account settings" :busy="busy" close-label="Close account settings">
     <button type="button" class="flex w-full min-w-0 items-center gap-2 rounded-md p-2 text-sm font-medium hover:bg-elevated hover:text-highlighted focus-visible:outline-primary"
-      :aria-label="session?.name + ' · Réglages du compte'" title="Réglages du compte">
+      :aria-label="session?.name + ' · Account settings'" title="Account settings">
       <UAvatar :alt="session?.name" aria-hidden="true" size="sm" />
       <span class="truncate">{{ session?.name }}</span>
     </button>
     <template #body>
-      <UTabs :model-value="current" :items="items" :unmount-on-hide="false" :inert="signingOut" aria-label="Réglages du compte"
+      <UTabs :model-value="current" :items="items" :unmount-on-hide="false" :inert="signingOut" aria-label="Account settings"
         :ui="{ root: 'gap-5', list: 'rounded-[calc(var(--ui-radius)+var(--spacing))]',
           trigger: 'flex-1 px-1 rounded-sm', indicator: 'rounded-sm', leadingIcon: 'size-4 max-[440px]:hidden' }"
         @update:model-value="selectTab">
@@ -61,15 +61,15 @@ async function logout() {
               <div class="min-w-0 space-y-0.5">
                 <p class="font-semibold text-highlighted wrap-anywhere">{{ session?.name }}</p>
                 <p class="text-muted wrap-anywhere">{{ session?.email }}</p>
-                <UBadge color="neutral" size="sm" variant="subtle" class="mt-1">{{ session?.is_admin ? 'Administrateur' : 'Membre' }}</UBadge>
+                <UBadge color="neutral" size="sm" variant="subtle" class="mt-1">{{ session?.is_admin ? 'Administrator' : 'Member' }}</UBadge>
               </div>
             </div>
             <div class="flex items-center justify-between gap-3 py-4">
-              <span class="font-medium text-highlighted">Apparence</span>
-              <UColorModeSelect class="w-36" aria-label="Apparence" />
+              <span class="font-medium text-highlighted">Appearance</span>
+              <UColorModeSelect class="w-36" aria-label="Appearance" />
             </div>
-            <USwitch v-model="shortcuts" class="pt-4" label="Raccourcis à une touche"
-              description="Utiliser / pour rechercher et N pour créer." :ui="{ root: 'flex-row-reverse justify-between', wrapper: 'ms-0 me-3' }" />
+            <USwitch v-model="shortcuts" class="pt-4" label="Single-key shortcuts"
+              description="Use / to search and N to create a record." :ui="{ root: 'flex-row-reverse justify-between', wrapper: 'ms-0 me-3' }" />
           </div>
         </template>
         <template #team>
@@ -82,7 +82,7 @@ async function logout() {
       <UAlert v-if="error" :title="error" color="error" variant="soft" class="mt-3" />
     </template>
     <template #footer>
-      <UButton label="Se déconnecter" icon="i-lucide-log-out" color="neutral" variant="outline"
+      <UButton label="Sign out" icon="i-lucide-log-out" color="neutral" variant="outline"
         :loading="signingOut" :disabled="saving" @click="logout" />
     </template>
   </OpsModal>

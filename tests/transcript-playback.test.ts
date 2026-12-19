@@ -1,40 +1,40 @@
 import { describe, expect, it } from 'vitest'
 import { activeCueTime, cueTime, matchingRecording, transcriptCandidate, transcriptFile, transcriptTimeline } from '../app/utils/transcript-playback'
 
-describe('sources de transcription', () => {
-  it('ouvre les sous-titres et les transcriptions identifiées, propose les autres textes à la demande', () => {
-    for (const name of ['Appel.SRT', 'visio.vtt', 'Transcription du 2.txt', 'transcripts.json']) {
+describe('transcript sources', () => {
+  it('opens subtitles and recognized transcripts and offers other text files on demand', () => {
+    for (const name of ['Call.SRT', 'video.vtt', 'Transcript 2.txt', 'transcripts.json', 'call-subtitles.txt']) {
       expect(transcriptFile({ name })).toBe(true)
     }
-    for (const name of ['résumé.txt', 'export.json']) {
+    for (const name of ['summary.txt', 'export.json']) {
       expect(transcriptCandidate({ name })).toBe(true)
       expect(transcriptFile({ name })).toBe(false)
     }
-    for (const name of ['metadata.json', 'transcription-metadata.json', 'notes.vtt.exe', 'appel.mp4']) {
+    for (const name of ['metadata.json', 'transcript-metadata.json', 'notes.vtt.exe', 'call.mp4']) {
       expect(transcriptCandidate({ name })).toBe(false)
     }
-    expect(matchingRecording('RDV.VTT', 'rdv.mp4')).toBe(true)
-    expect(matchingRecording('Démo-transcription.txt', 'De\u0301mo.opus')).toBe(true)
+    expect(matchingRecording('MEETING.VTT', 'meeting.mp4')).toBe(true)
+    expect(matchingRecording('Ångstrom-transcript.txt', 'A\u030Angstrom.opus')).toBe(true)
     expect(matchingRecording('session 2.vtt', 'session 1.m4a')).toBe(false)
   })
 })
 
-describe('repères de lecture', () => {
-  it('ne démarre pas la synchronisation sans durée, sans repères ou en cas de chronologies incompatibles', () => {
-    expect(transcriptTimeline([{ text: 'Bonjour.' }], 100)).toEqual({})
-    const cues = [{ start: 0, text: 'Bonjour.' }, { start: 60, text: 'Merci.' }]
+describe('playback cues', () => {
+  it('skips synchronization without a duration, without cues or with inconsistent timelines', () => {
+    expect(transcriptTimeline([{ text: 'Hello.' }], 100)).toEqual({})
+    const cues = [{ start: 0, text: 'Hello.' }, { start: 60, text: 'Thanks.' }]
     expect(transcriptTimeline(cues, NaN)).toEqual({})
-    expect(transcriptTimeline(cues, 20).warning).toContain('durée')
-    expect(transcriptTimeline([...cues, cues[0]!], 100).warning).toContain('ordre')
-    expect(transcriptTimeline([{ start: 0, end: 100, text: 'Salut.' }], 3).entries).toBeUndefined()
+    expect(transcriptTimeline(cues, 20).warning).toContain('length')
+    expect(transcriptTimeline([...cues, cues[0]!], 100).warning).toContain('order')
+    expect(transcriptTimeline([{ start: 0, end: 100, text: 'Hi.' }], 3).entries).toBeUndefined()
   })
 
-  it('suit les sauts avant et arrière, les fins explicites et les silences sans réordonner la discussion', () => {
+  it('handles forward and backward seeks, explicit endings and silence without reordering speakers', () => {
     const cues = [
-      { start: 1.5, end: 3.3, text: 'Bonjour.' },
-      { start: 8, text: 'Reprise.' },
+      { start: 1.5, end: 3.3, text: 'Hello.' },
+      { start: 8, text: 'Resuming.' },
       { start: 7, text: 'Question.' },
-      { start: 8, text: 'En même temps.' },
+      { start: 8, text: 'At the same time.' },
     ]
     const { entries } = transcriptTimeline(cues, 10)
     expect(entries?.map(x => x.start)).toEqual([1.5, 7, 8, 8])
@@ -44,7 +44,7 @@ describe('repères de lecture', () => {
     expect(activeCueTime(entries!, 3.3)).toBeUndefined()
     expect(activeCueTime(entries!, 1.5)).toBe(1.5)
     expect(activeCueTime(entries!, 0)).toBeUndefined()
-    const overlap = [{ start: 0, end: 6, text: 'Question.' }, { start: 2, end: 3, text: 'Oui.' }]
+    const overlap = [{ start: 0, end: 6, text: 'Question.' }, { start: 2, end: 3, text: 'Yes.' }]
     expect(activeCueTime(overlap, 2.5)).toBe(2)
     expect(activeCueTime(overlap, 4)).toBe(0)
     expect(activeCueTime(overlap, 6)).toBeUndefined()

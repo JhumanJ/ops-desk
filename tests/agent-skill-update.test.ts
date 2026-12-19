@@ -57,7 +57,7 @@ test('updates an installed skill from its own origin and leaves a usable copy on
     response.writeHead(200, {
       ETag: etag,
       'Content-Disposition': `attachment; filename="ops-desk-${version}.zip"`
-    }).end(invalidArchive ? Buffer.from('archive altérée') : archive)
+    }).end(invalidArchive ? Buffer.from('altered archive') : archive)
   })
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
 
@@ -68,7 +68,7 @@ test('updates an installed skill from its own origin and leaves a usable copy on
     const statePath = join(installation, '.update-state.json')
     const skillPath = join(installation, 'SKILL.md')
     await writeFile(originPath, origin + '\n')
-    await writeFile(join(installation, 'local.txt'), 'préférence locale')
+    await writeFile(join(installation, 'local.txt'), 'local preference')
     const env = { ...process.env, OPS_DESK_TOKEN: token, OPS_DESK_URL: origin, OPS_DESK_AUTO_UPDATE: '1' }
     const invoke = (...args: string[]) => exec(process.execPath, [join(installation, 'scripts/api.mjs'), ...args], { env })
     const expire = async () => {
@@ -78,10 +78,10 @@ test('updates an installed skill from its own origin and leaves a usable copy on
 
     const first = await invoke('GET', '/agent')
     expect(JSON.parse(first.stdout)).toEqual({ scopes: ['read'] })
-    expect(first.stderr).toContain('Relire SKILL.md')
+    expect(first.stderr).toContain('Read SKILL.md again')
     expect(await readFile(skillPath, 'utf8')).toBe(updated)
     expect(await readFile(originPath, 'utf8')).toBe(origin + '\n')
-    expect(await readFile(join(installation, 'local.txt'), 'utf8')).toBe('préférence locale')
+    expect(await readFile(join(installation, 'local.txt'), 'utf8')).toBe('local preference')
     expect(archiveRequests).toBe(1)
 
     await invoke('GET', '/agent')
@@ -104,8 +104,8 @@ test('updates an installed skill from its own origin and leaves a usable copy on
 
     const count = archiveRequests
     await writeFile(originPath, 'https://other.example.test\n')
-    await expect(invoke('GET', '/agent')).rejects.toMatchObject({ stderr: expect.stringContaining('origine enregistrée') })
-    await expect(invoke('update')).rejects.toMatchObject({ stderr: expect.stringContaining('origine enregistrée') })
+    await expect(invoke('GET', '/agent')).rejects.toMatchObject({ stderr: expect.stringContaining('origin saved') })
+    await expect(invoke('update')).rejects.toMatchObject({ stderr: expect.stringContaining('origin saved') })
     expect(archiveRequests).toBe(count)
   } finally {
     await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()))

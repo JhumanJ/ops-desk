@@ -9,6 +9,6 @@ export default defineEventHandler(async event => {
   const result = await pool.query(`
     UPDATE agent_tokens SET revoked_at=now()
     WHERE id=$1 AND member_id=$2 AND revoked_at IS NULL`, [id, actor.id])
-  if (!result.rowCount) failure(404, 'Jeton introuvable.')
+  if (!result.rowCount) failure(404, 'Token not found.')
   return { ok: true }
 })

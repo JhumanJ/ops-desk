@@ -13,7 +13,7 @@ export default defineEventHandler(async event => {
     return promote(actor, parse(z.uuid(), parts[1]), await readBody(event))
   }
   if (!resource.success || parts.length > 3 || (parts.length === 3 && parts[2] !== 'activity')) {
-    failure(404, 'Route inconnue.')
+    failure(404, 'Unknown route.')
   }
   const kind = resource.data
   if (parts.length === 1) {
@@ -32,5 +32,5 @@ export default defineEventHandler(async event => {
       if (event.method === 'PATCH') return save(actor, kind, await readBody(event), id)
     }
   }
-  failure(405, 'Méthode indisponible.')
+  failure(405, 'Method not allowed.')
 })

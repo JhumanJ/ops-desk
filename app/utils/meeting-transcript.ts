@@ -11,14 +11,14 @@ const subtitle = new RegExp(`^(${time})\\s+-->\\s+(${time})(?:\\s+\\w+:\\S+)*$`)
 const bare = new RegExp(`^(${time})\\s+(?=[^-–—\\s])`)
 const boldSpeaker = new RegExp('^\\*\\*([^*]{1,100})\\*\\*\\s+`(' + time + ')`$')
 const namePrefix = /^([^:]{1,80}):(?:\s+|$)/
-const speakerLabel = /^(?:speaker|intervenante?|participante?|locuteur|spk)[ _-](?:[\p{L}\d_-]+|non identifié[e]?)$/iu
-const metadata = /^(?:date|source|fichier|durée|titre|sujet|objet|notes?|transcript(?:ion)?|début|fin|heure|participants?)\b/i
+const speakerLabel = /^(?:speaker|participant|spk)[ _-](?:[\p{L}\d_-]+|not identified)$/iu
+const metadata = /^(?:date|source|file|duration|title|subject|topic|notes?|transcript(?:ion)?|start|end|time|participants?)\b/i
 
 function seconds(value: string) {
   return value.replace(',', '.').split(':').reduce((n, part) => n * 60 + Number(part), 0)
 }
 
-// A lone "14:30 rendez-vous" is not sufficient evidence for a media offset.
+// A lone "14:30 appointment" is not sufficient evidence for a media offset.
 function hasBareTimes(lines: string[]) {
   let first: number | undefined
   for (const line of lines) {
@@ -34,7 +34,9 @@ function hasBareTimes(lines: string[]) {
 function looksLikeName(value: string) {
   if (!value || value.length > 100 || metadata.test(value)) return false
   const words = value.split(/\s+/)
-  return words.length <= 6 && words.every(word => /^(?:\(?\p{Lu}[\p{L}\p{M}'’\d._-]*\)?|de|du|des|van|von|la|-|\d+)$/u.test(word))
+  return words.length <= 6 && words.every((word, index) =>
+    /^(?:\(?\p{Lu}[\p{L}\p{M}'’\d._-]*\)?|-|\d+)$/u.test(word)
+    || (index > 0 && index < words.length - 1 && /^\p{Ll}{1,3}$/u.test(word)))
 }
 
 function speakerLine(line: string, named: boolean) {
@@ -43,7 +45,7 @@ function speakerLine(line: string, named: boolean) {
   const bold = /^\*\*([^*:]{1,100}?)\s*:\*\*\s*/.exec(line)
   const match = voice ?? bracket ?? bold ?? namePrefix.exec(line)
   if (!match) return
-  const speaker = match[1]!.trim().replace(/ · à \d+ s$/, '')
+  const speaker = match[1]!.trim().replace(/ · at \d+ s$/, '')
   const track = bracket && /^(?:\p{Lu}[\p{L}\d'’_-]*|[\w-]+\.\w{2,5}|\p{L}* ?@)$/u.test(speaker)
   if (voice || track || speakerLabel.test(speaker) || ((named || bold || bracket) && looksLikeName(speaker))) {
     return { speaker, text: line.slice(match[0].length) }
@@ -56,7 +58,7 @@ export function parseTranscript(raw: string): TranscriptCue[] {
   const lines = raw.split(/\r\n?|\n/, 50_001)
   if (lines.length > 50_000) return [{ text: raw }]
   const header = raw.slice(0, 1000)
-  const wallClock = /Europe\/Paris|(?:horaires?|heures?) (?:loca|absolu)/i.test(header) && !/\brelatifs?\b/i.test(header)
+  const wallClock = /\b(?:Europe\/Paris|(?:local|absolute|wall[- ]clock) time(?:s|stamps?)?|time zone)\b/i.test(header) && !/\brelative\b/i.test(header)
   const allowBare = hasBareTimes(lines)
   const names = lines.filter(line => looksLikeName(namePrefix.exec(line)?.[1]?.trim() ?? '')).length >= 2
   const cues: TranscriptCue[] = []
@@ -82,7 +84,7 @@ export function parseTranscript(raw: string): TranscriptCue[] {
     const heading = line.startsWith('**[') && line.endsWith('**')
     const content = heading ? line.slice(2, -2) : line
     // Chapter headers may use HH:MM while the actual turns use HH:MM:SS.
-    const chapter = /^\d\d:\d\d [—–] (?:partie|chapitre|séquence|segment|bloc|section|extrait|piste) \d+$/i.test(line)
+    const chapter = /^\d\d:\d\d [—–] (?:part|chapter|sequence|segment|block|section|excerpt|track) \d+$/i.test(line)
     const mark = chapter ? null : sub ?? bracketed.exec(content) ?? separated.exec(content) ?? (allowBare ? bare.exec(content) : null)
     if (mark || bold) {
       const clock = mark?.[1] ?? bold![2]!

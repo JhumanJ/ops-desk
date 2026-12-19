@@ -56,19 +56,19 @@ async function readArchive(response) {
   const etag = response.headers.get('etag')
   if (!version || (etag && etag !== `"${version}"`) || !response.body) {
     await response.body?.cancel()
-    throw new Error('version de l’archive invalide')
+    throw new Error('Invalid archive version')
   }
 
   const chunks = []
   let length = 0
   for await (const chunk of response.body) {
     length += chunk.byteLength
-    if (length > archiveLimit) throw new Error('archive trop volumineuse')
+    if (length > archiveLimit) throw new Error('Archive too large')
     chunks.push(chunk)
   }
   const bytes = Buffer.concat(chunks, length)
   if (createHash('sha256').update(bytes).digest('hex') !== version) {
-    throw new Error('empreinte SHA-256 de l’archive incorrecte')
+    throw new Error('Archive SHA-256 digest mismatch')
   }
   return { bytes, version }
 }
@@ -78,22 +78,22 @@ async function prepareFiles(stage, zip) {
   const { stdout } = await run('unzip', ['-Z1', zip], options)
   const entries = stdout.trim().split('\n')
   if (entries.length !== files.length || files.some(file => !entries.includes('ops-desk/' + file))) {
-    throw new Error('contenu de l’archive incompatible')
+    throw new Error('Incompatible archive contents')
   }
 
   for (const directory of ['scripts', 'references']) {
     const target = path.join(root, directory)
     await mkdir(target, { recursive: true })
-    if (!(await lstat(target)).isDirectory()) throw new Error('dossier du skill inattendu')
+    if (!(await lstat(target)).isDirectory()) throw new Error('Unexpected skill directory')
   }
 
   const replacements = []
   for (const [index, file] of files.entries()) {
     const target = path.join(root, file)
     const previous = await lstat(target).catch(onlyMissing)
-    if (previous && !previous.isFile()) throw new Error('fichier du skill inattendu')
+    if (previous && !previous.isFile()) throw new Error('Unexpected skill file')
     const { stdout: bytes } = await run('unzip', ['-p', zip, 'ops-desk/' + file], { ...options, encoding: 'buffer' })
-    if (!bytes.length) throw new Error('fichier du skill vide')
+    if (!bytes.length) throw new Error('Empty skill file')
     const original = previous ? await readFile(target) : null
     if (original?.equals(bytes)) continue
     const next = path.join(stage, `next-${index}${path.extname(file)}`)
@@ -148,7 +148,7 @@ export async function updateSkill({ origin, token, force }) {
     }
     if (!response.ok) {
       await response.body?.cancel()
-      throw new Error(`archive HTTP ${response.status}`)
+      throw new Error(`Archive request returned HTTP ${response.status}`)
     }
 
     const { bytes, version } = await readArchive(response)
@@ -159,7 +159,7 @@ export async function updateSkill({ origin, token, force }) {
     return replacements.length ? 'updated' : 'current'
   } catch (error) {
     if (stage) await saveState(stage, statePath, current).catch(() => undefined)
-    if (error.code === 'ENOENT' && error.path === 'unzip') throw new Error('la commande unzip est introuvable')
+    if (error.code === 'ENOENT' && error.path === 'unzip') throw new Error('The unzip command is unavailable')
     throw error
   } finally {
     try {

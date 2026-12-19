@@ -13,7 +13,7 @@ const navigation = {
         <AppLogo compact />
       </NuxtLink>
       <WorkspaceSearch />
-      <nav aria-label="Navigation principale"
+      <nav aria-label="Main navigation"
         class="col-span-3 grid grid-cols-4 gap-0.5 px-3 pb-2 lg:block lg:flex-1 lg:space-y-0.5 lg:overflow-y-auto lg:px-4 lg:py-4">
         <NuxtLink v-for="(item, key) in navigation" :key="key" :to="'/' + key"
           class="flex max-sm:flex-col items-center justify-center gap-1.5 max-sm:text-xs rounded-md px-1 py-2.5 font-medium text-sm hover:bg-elevated lg:justify-start lg:px-2.5"

@@ -35,7 +35,7 @@ export function useTranscriptPlayback(media: () => HTMLMediaElement | null, cues
       await element.play()
     } catch (reason) {
       if (media() === element && !(reason instanceof DOMException && reason.name === 'AbortError')) {
-        error.value = 'Utilisez le bouton de lecture de l’enregistrement pour continuer.'
+        error.value = 'Press play on the recording to continue.'
       }
     }
   }

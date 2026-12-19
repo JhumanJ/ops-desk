@@ -22,7 +22,7 @@ export async function requireActor(event: H3Event, scope: 'read' | 'write' | 'hu
   const header = getHeader(event, 'authorization')
   let actor: Actor | undefined
   if (header !== undefined) {
-    if (scope === 'human') failure(403, 'Session personnelle requise.')
+    if (scope === 'human') failure(403, 'A personal session is required.')
     const token = /^Bearer (ops_[\w-]{43})$/.exec(header)?.[1]
     if (token) {
       const result = await pool.query<Actor>(`
@@ -43,7 +43,7 @@ export async function requireActor(event: H3Event, scope: 'read' | 'write' | 'hu
       actor = result.rows[0]
     }
   }
-  if (!actor) failure(401, 'Connexion requise.')
-  if (scope === 'write' && !actor.can_write) failure(403, 'Portée write requise.')
+  if (!actor) failure(401, 'Authentication required.')
+  if (scope === 'write' && !actor.can_write) failure(403, 'Write access required.')
   return actor
 }

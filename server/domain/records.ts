@@ -67,13 +67,13 @@ export async function list(kind: Resource, query: unknown) {
 
 export async function detail(kind: Resource, id: string, db: Pool | PoolClient = pool) {
   const { rows } = await db.query(`${select(kind)} WHERE r.id=$1`, [id])
-  if (!rows.length) failure(404, 'Fiche introuvable.')
+  if (!rows.length) failure(404, 'Record not found.')
   return serialize(kind, rows[0])
 }
 
 export async function history(kind: Resource | 'meetings', id: string) {
   if (kind === 'meetings') {
-    if (!(await pool.query('SELECT FROM meetings WHERE id=$1', [id])).rowCount) failure(404, 'Meeting introuvable.')
+    if (!(await pool.query('SELECT FROM meetings WHERE id=$1', [id])).rowCount) failure(404, 'Meeting not found.')
   } else await detail(kind, id)
   const { rows } = await pool.query(`
     SELECT a.version,a.fields,a.created_at,m.name AS author,t.name AS agent
@@ -94,7 +94,7 @@ export async function promote(actor: Actor, id: string, input: unknown) {
       WHERE id=$1 AND NOT is_client AND version=$2 RETURNING version`, [id, version])
     if (!rows.length) {
       await detail('organizations', id, db)
-      failure(409, 'Organisation déjà cliente ou modifiée. Rechargez la fiche.')
+      failure(409, 'This organization is already a client or has changed. Reload the record.')
     }
     await audit(db, actor, 'organizations', id, rows[0].version, ['is_client', 'status'])
     return detail('clients', id, db)
@@ -104,11 +104,11 @@ export async function promote(actor: Actor, id: string, input: unknown) {
 export async function save(actor: Actor, kind: Resource, input: unknown, id?: string) {
   const data = (id ? parse(updates[kind], input) : parse(creates[kind], input)) as Record<string, unknown>
   const fields = Object.keys(data).filter(key => key !== 'version')
-  if (!fields.length) failure(422, 'Indiquez au moins un champ à modifier.')
+  if (!fields.length) failure(422, 'Provide at least one field to update.')
   try {
     return await transaction(async db => {
       if (kind === 'contacts' && 'client_id' in data) {
-        if ('organization_id' in data && data.client_id !== data.organization_id) failure(422, 'Rattachements incompatibles.')
+        if ('organization_id' in data && data.client_id !== data.organization_id) failure(422, 'Incompatible linked records.')
         if (data.client_id) await detail('clients', String(data.client_id), db)
         data.organization_id = data.client_id
         delete data.client_id
@@ -123,7 +123,7 @@ export async function save(actor: Actor, kind: Resource, input: unknown, id?: st
           const primary = main in data ? data[main] : old?.[main]
           const others = [...(data[extra] as string[] ?? old?.[extra] ?? [])]
           const values = [primary, ...others].filter(Boolean).map(v => String(v).toLowerCase())
-          if (values.length !== new Set(values).size) failure(422, 'Coordonnée en double.')
+          if (values.length !== new Set(values).size) failure(422, 'Duplicate contact detail.')
           if (!primary && others.length) {
             data[main] = others.shift()
             data[extra] = others
@@ -142,7 +142,7 @@ export async function save(actor: Actor, kind: Resource, input: unknown, id?: st
       const { rows } = await db.query(sql + ' RETURNING id,version', params)
       if (!rows.length) {
         await detail(kind, id!, db)
-        failure(409, 'Cette fiche a changé. Rechargez-la avant de reprendre vos modifications.')
+        failure(409, 'This record has changed. Reload it before resuming your edits.')
       }
       const saved = rows[0]
       await audit(db, actor, kind, saved.id, saved.version, fields)
@@ -150,8 +150,8 @@ export async function save(actor: Actor, kind: Resource, input: unknown, id?: st
     })
   } catch (error) {
     const code = (error as { code?: string }).code
-    if (code === '23503') failure(422, 'Le rattachement indiqué est introuvable.')
-    if (code === '23505') failure(409, 'Un contact utilise déjà cette adresse e-mail.')
+    if (code === '23503') failure(422, 'Linked record not found.')
+    if (code === '23505') failure(409, 'A contact already uses this email address.')
     throw error
   }
 }

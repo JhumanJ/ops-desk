@@ -32,7 +32,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'Ops Desk',
-      htmlAttrs: { lang: 'fr' },
+      htmlAttrs: { lang: 'en' },
       meta: [{ name: 'robots', content: 'noindex, nofollow' }],
       link: [{ rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' }]
     }

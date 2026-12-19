@@ -3,20 +3,20 @@ import { z } from 'zod'
 export const meetingKinds = ['meeting', 'call', 'update', 'other'] as const
 export type MeetingKind = typeof meetingKinds[number]
 export const meetingKindLabels: Record<MeetingKind, string> = {
-  meeting: 'Réunion',
-  call: 'Appel',
-  update: 'Point de suivi',
-  other: 'Autre',
+  meeting: 'Meeting',
+  call: 'Call',
+  update: 'Follow-up',
+  other: 'Other',
 }
 
 export const meetingNotesMaxLength = 2_000_000
 export const meetingTranscriptMaxLength = 5_000_000
-const date = z.iso.date().refine(value => !value.startsWith('0000-'), 'Année invalide.')
+const date = z.iso.date().refine(value => !value.startsWith('0000-'), 'Invalid year.')
 const ids = (item: z.ZodType<string> = z.uuid().toLowerCase()) => z.array(item).max(500)
-  .refine(values => new Set(values).size === values.length, 'Chaque lien doit être unique.').optional()
+  .refine(values => new Set(values).size === values.length, 'Each linked record must be unique.').optional()
 
 export const meetingInput = z.strictObject({
-  title: z.string().trim().min(1, 'Renseignez un titre.').max(500),
+  title: z.string().trim().min(1, 'Enter a title.').max(500),
   occurred_on: date.nullable().optional(),
   start_time: z.iso.time({ precision: -1 }).nullable().optional(),
   duration_minutes: z.number().int().min(1).max(10_080).nullable().optional(),
@@ -31,7 +31,7 @@ export const meetingInput = z.strictObject({
   source_url: z.url({ protocol: /^https$/ }).max(2048).refine(value => {
     const url = URL.parse(value)
     return url && !url.username && !url.password
-  }, 'Le lien source doit utiliser HTTPS sans identifiants.').nullable().optional(),
+  }, 'The source URL must use HTTPS and cannot include credentials.').nullable().optional(),
 })
 
 export const versionInput = z.strictObject({ version: z.int().positive() })
@@ -52,7 +52,7 @@ export const meetingQuery = z.strictObject({
   limit: z.coerce.number().int().min(1).max(100).default(30),
   offset: z.coerce.number().int().min(0).max(100_000).default(0),
 }).refine(value => !value.from || !value.to || value.from <= value.to, {
-  path: ['to'], message: 'La fin de la période doit être égale ou postérieure au début.',
+  path: ['to'], message: 'The end date must be on or after the start date.',
 })
 export type MeetingQuery = z.infer<typeof meetingQuery>
 

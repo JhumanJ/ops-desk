@@ -19,7 +19,7 @@ async function toggle() {
       method: 'PATCH', body: { status: done ? 'open' : 'done', version: item.version },
     })
     emit('changed')
-  }, done ? 'Tâche rouverte' : 'Tâche terminée')
+  }, done ? 'Task reopened' : 'Task completed')
 }
 </script>
 
@@ -28,7 +28,7 @@ async function toggle() {
     <div class="flex items-center gap-2.5 sm:gap-4">
       <UButton v-if="item.kind === 'tasks'" variant="ghost" :color="item.status === 'done' ? 'primary' : 'neutral'"
         :icon="item.status === 'done' ? 'i-lucide-circle-check' : 'i-lucide-circle'"
-        :aria-label="(item.status === 'done' ? 'Rouvrir ' : 'Terminer ') + item.title" :loading="busy" @click="toggle" />
+        :aria-label="(item.status === 'done' ? 'Reopen ' : 'Complete ') + item.title" :loading="busy" @click="toggle" />
       <UAvatar v-else :alt="item.name" :icon="item.kind === 'clients' ? 'i-lucide-building-2' : undefined"
         :class="item.kind === 'clients' && 'rounded-lg bg-primary/10 text-primary'" />
       <div class="flex-1 min-w-0 space-y-0.5">
@@ -41,8 +41,8 @@ async function toggle() {
       </div>
       <div class="hidden md:flex md:items-center md:gap-5 text-muted text-sm max-w-[42%]">
         <template v-if="item.kind === 'clients'">
-          <NuxtLink :to="'/contacts?client_id=' + item.id" class="hover:text-primary">{{ item.contact_count }} contact{{ item.contact_count > 1 ? 's' : '' }}</NuxtLink>
-          <NuxtLink :to="'/tasks?client_id=' + item.id" class="hover:text-primary">{{ item.open_tasks }} à traiter</NuxtLink>
+          <NuxtLink :to="'/contacts?client_id=' + item.id" class="hover:text-primary">{{ item.contact_count }} contact{{ item.contact_count !== 1 ? 's' : '' }}</NuxtLink>
+          <NuxtLink :to="'/tasks?client_id=' + item.id" class="hover:text-primary">{{ item.open_tasks }} pending</NuxtLink>
         </template>
         <template v-else-if="item.kind === 'tasks'">
           <span v-if="item.assignee_name" class="truncate">{{ item.assignee_name }}</span>
@@ -53,9 +53,9 @@ async function toggle() {
         </template>
       </div>
       <div class="sm:w-24 text-right"><RecordStatus :status="item.status" /></div>
-      <OpsRowMenu :label="'Actions pour ' + entryName(item)" :disabled="busy" :items="[
-        { label: 'Ouvrir', icon: 'i-lucide-arrow-up-right', to: link },
-        { label: 'Modifier', icon: 'i-lucide-pencil', onSelect: () => emit('edit') },
+      <OpsRowMenu :label="'Actions for ' + entryName(item)" :disabled="busy" :items="[
+        { label: 'Open', icon: 'i-lucide-arrow-up-right', to: link },
+        { label: 'Edit', icon: 'i-lucide-pencil', onSelect: () => emit('edit') },
       ]" />
     </div>
     <p v-if="error" role="alert" class="text-error mt-2">{{ error }}</p>

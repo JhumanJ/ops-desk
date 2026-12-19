@@ -10,7 +10,7 @@ export function appOrigin() {
   const url = URL.parse(process.env.APP_ORIGIN || '')
   if (!url || url.origin !== process.env.APP_ORIGIN ||
     !(url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)))) {
-    throw new Error('APP_ORIGIN doit être une origine HTTPS ou HTTP locale, sans barre finale.')
+    throw new Error('APP_ORIGIN must be an HTTPS origin or a local HTTP origin with no trailing slash.')
   }
   return url.origin
 }

@@ -28,10 +28,10 @@ const { data, error, status, refresh } = useOpsQuery(
   () => ['inline-attachments', 'transcript', file.value?.id],
   async signal => {
     const item = file.value!
-    if (item.size_bytes > 4 * meetingTranscriptMaxLength) throw fileError('Fichier trop volumineux pour la lecture intégrée.')
+    if (item.size_bytes > 4 * meetingTranscriptMaxLength) throw fileError('This file is too large to display here.')
     const raw = await $fetch<string>(inlineFileUrl(item.id), { signal, responseType: 'text' })
-    if (raw.length > meetingTranscriptMaxLength) throw fileError('Transcription trop longue pour la lecture intégrée.')
-    if (raw.includes('\u0000')) throw fileError('Ce fichier ne contient pas de texte UTF-8 lisible.')
+    if (raw.length > meetingTranscriptMaxLength) throw fileError('This transcript is too long to display here.')
+    if (raw.includes('\u0000')) throw fileError('This file does not contain readable UTF-8 text.')
     return raw
   },
   { enabled: () => Boolean(file.value), server: false },
@@ -42,16 +42,16 @@ const raw = computed(() => file.value ? data.value : props.text)
 <template>
   <div class="space-y-3">
     <select v-if="files.length && (hasText || files.length > 1)"
-      :value="file?.id ?? ''" aria-label="Source de la transcription"
+      :value="file?.id ?? ''" aria-label="Transcript source"
       class="w-full truncate rounded-md bg-default px-2 py-1.5 text-sm ring ring-inset ring-accented focus:outline-primary"
       @change="source = ($event.target as HTMLSelectElement).value">
-      <option v-if="hasText" value="">Transcription du meeting</option>
+      <option v-if="hasText" value="">Meeting transcript</option>
       <option v-for="item in files" :key="item.id" :value="item.id">{{ item.name }}</option>
     </select>
     <p v-else-if="file" class="truncate text-xs text-muted" :title="file.name">{{ file.name }}</p>
     <OpsState :pending="!!file && (status === 'idle' || status === 'pending')" :error="error"
-      :empty="file && !raw?.trim() ? 'Fichier vide.' : undefined" empty-variant="column" @retry="refresh()">
-      <p v-if="wrongRecording" role="status" class="text-xs text-muted">Cette transcription correspond à un autre enregistrement du meeting.</p>
+      :empty="file && !raw?.trim() ? 'Empty file.' : undefined" empty-variant="column" @retry="refresh()">
+      <p v-if="wrongRecording" role="status" class="text-xs text-muted">This transcript belongs to a different recording of this meeting.</p>
       <MeetingTranscriptReader v-if="raw" :key="file?.id ?? 'meeting'" :raw="raw" :media="wrongRecording ? null : recording?.element ?? null"
         :json="file?.name.toLowerCase().endsWith('.json')" />
     </OpsState>

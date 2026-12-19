@@ -7,30 +7,30 @@ const route = useRoute()
 const router = useRouter()
 const request = useRequestFetch()
 const { $opsQueryClient } = useNuxtApp()
-const { open, show, close } = useRouteModal(['nouveau-meeting'])
+const { open, show, close } = useRouteModal(['new-meeting'])
 const busy = ref(false)
 const query = (key: string) => typeof route.query[key] === 'string' ? route.query[key] : undefined
 const page = useRoutePage('page', Math.floor(100_000 / 30) + 1)
-const calendar = computed(() => route.query.vue === 'calendrier')
+const calendar = computed(() => route.query.view === 'calendar')
 const month = computed(() => {
-  const value = query('mois')
+  const value = query('month')
   return value && /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : today().slice(0, 7)
 })
 const views = [
-  { label: 'Liste', icon: 'i-lucide-list', value: 'liste' },
-  { label: 'Calendrier', icon: 'i-lucide-calendar-days', value: 'calendrier' },
+  { label: 'List', icon: 'i-lucide-list', value: 'list' },
+  { label: 'Calendar', icon: 'i-lucide-calendar-days', value: 'calendar' },
 ]
 const view = computed({
-  get: () => calendar.value ? 'calendrier' : 'liste',
+  get: () => calendar.value ? 'calendar' : 'list',
   set: (value: string) => {
     void navigateTo({ query: {
-      ...route.query, vue: value === 'calendrier' ? value : undefined,
-      mois: value === 'calendrier' ? query('from')?.slice(0, 7) : undefined, page: undefined, from: undefined, to: undefined,
+      ...route.query, view: value === 'calendar' ? value : undefined,
+      month: value === 'calendar' ? query('from')?.slice(0, 7) : undefined, page: undefined, from: undefined, to: undefined,
     } })
   },
 })
 function changeMonth(value?: string) {
-  void navigateTo({ query: { ...route.query, mois: value, page: undefined } })
+  void navigateTo({ query: { ...route.query, month: value, page: undefined } })
 }
 
 const criteria = computed(() => {
@@ -102,19 +102,19 @@ async function created(item: MeetingDetail) {
   $opsQueryClient.setQueryData(['meetings', 'detail', item.id], item)
   void $opsQueryClient.invalidateQueries({ queryKey: ['meetings', 'list'] })
   const { modal, date, ...other } = route.query
-  const retour = router.resolve({ path: '/meetings', query: other }).fullPath
-  await navigateTo({ path: '/meetings/' + item.id, query: { retour } }, { replace: true })
+  const returnTo = router.resolve({ path: '/meetings', query: other }).fullPath
+  await navigateTo({ path: '/meetings/' + item.id, query: { returnTo } }, { replace: true })
 }
 </script>
 
 <template>
   <OpsHeading title="Meetings">
-    <OpsActionButton shortcut="N" icon="i-lucide-plus" short-label="Ajouter" label="Nouveau meeting" @click="show('nouveau-meeting')" />
+    <OpsActionButton shortcut="N" icon="i-lucide-plus" short-label="Add" label="New meeting" @click="show('new-meeting')" />
   </OpsHeading>
-  <OpsToolbar label="Rechercher et filtrer les meetings" stretch-actions>
-    <OpsViewTabs v-model="view" :items="views" label="Affichage des meetings" />
+  <OpsToolbar label="Search and filter meetings" stretch-actions>
+    <OpsViewTabs v-model="view" :items="views" label="Meeting view" />
     <template #actions>
-      <OpsSearchInput v-model="search" label="Rechercher un meeting" placeholder="Titre, compte rendu, transcription…" width="standalone" :maxlength="200" clearable />
+      <OpsSearchInput v-model="search" label="Search meetings" placeholder="Title, notes, transcript…" width="standalone" :maxlength="200" clearable />
       <OpsFilterButton :count="filterCount" :open="expanded" :aria-expanded="expanded" :aria-controls="panel" @click="expanded = !expanded" />
     </template>
     <template #filters>
@@ -124,28 +124,28 @@ async function created(item: MeetingDetail) {
   <div v-if="calendar" class="mb-3 flex flex-wrap items-center justify-between gap-2">
     <h2 class="font-semibold text-highlighted first-letter:uppercase">{{ monthLabel(month + '-01') }}</h2>
     <div class="flex items-center gap-2">
-      <UButton label="Aujourd’hui" color="neutral" variant="outline" size="sm" @click="changeMonth()" />
+      <UButton label="Today" color="neutral" variant="outline" size="sm" @click="changeMonth()" />
       <UFieldGroup>
-        <UButton color="neutral" variant="outline" icon="i-lucide-chevron-left" aria-label="Mois précédent"
+        <UButton color="neutral" variant="outline" icon="i-lucide-chevron-left" aria-label="Previous month"
           :disabled="month === '0001-01'" @click="changeMonth(shiftMeetingMonth(month, -1))" />
-        <UButton color="neutral" variant="outline" icon="i-lucide-chevron-right" aria-label="Mois suivant"
+        <UButton color="neutral" variant="outline" icon="i-lucide-chevron-right" aria-label="Next month"
           :disabled="month === '9999-12'" @click="changeMonth(shiftMeetingMonth(month, 1))" />
       </UFieldGroup>
     </div>
   </div>
   <OpsState :pending="status === 'pending'" :error="error" @retry="refresh()">
     <MeetingCalendar v-if="calendar" :key="month" :month="month" :items="data?.items ?? []"
-      @add="date => show('nouveau-meeting', undefined, { query: { date } })" />
+      @add="date => show('new-meeting', undefined, { query: { date } })" />
     <template v-else>
       <MeetingList :items="data?.items ?? []" />
       <OpsState v-if="!data?.items.length" icon="i-lucide-calendar-days"
-        :title="term || filterCount ? 'Aucun résultat' : 'Aucun meeting'"
-        :empty="term || filterCount ? 'Essayez un autre terme ou modifiez les filtres.' : 'Ajoutez une réunion, un appel ou un point de suivi.'" />
-      <OpsPagination v-model:page="page" label="Pagination des meetings" variant="standalone" :pages="pages"
+        :title="term || filterCount ? 'No results' : 'No meetings'"
+        :empty="term || filterCount ? 'Try a different search or change your filters.' : 'Add a meeting, call or follow-up.'" />
+      <OpsPagination v-model:page="page" label="Meeting pagination" variant="standalone" :pages="pages"
         :has-more="page < pages && page * filters.limit <= 100_000" />
     </template>
   </OpsState>
-  <OpsModal v-if="open" :open="open" :busy="busy" title="Nouveau meeting" variant="wide"
+  <OpsModal v-if="open" :open="open" :busy="busy" title="New meeting" variant="wide"
     @update:open="visible => { if (!visible) close({ date: undefined }) }">
     <template #body>
       <MeetingForm :defaults="defaults" @busy="busy = $event" @saved="created" @cancel="close({ date: undefined })" />

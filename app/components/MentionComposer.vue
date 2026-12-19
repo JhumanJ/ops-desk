@@ -51,7 +51,7 @@ function choose(event: KeyboardEvent) {
       @blur="term = undefined" @keyup.left="detect" @keyup.right="detect" />
     <div v-if="term !== undefined" class="rounded-md shadow-sm ring ring-default mt-1 p-1 bg-default">
       <OpsState v-if="error" :error="error" @retry="refresh()" />
-      <p v-else-if="!matches.length" class="text-muted px-2 py-1 text-xs">{{ status === 'success' ? 'Aucun résultat' : 'Recherche…' }}</p>
+      <p v-else-if="!matches.length" class="text-muted px-2 py-1 text-xs">{{ status === 'success' ? 'No results' : 'Searching…' }}</p>
       <button v-for="(hit,index) in matches" :key="hit.kind + hit.id" type="button" class="flex items-center rounded gap-3 p-2 text-sm w-full"
         :class="index === active ? 'bg-elevated' : ''" @pointerdown.prevent @pointermove="active = index" @click="insert(hit)">
         <span class="truncate flex-1 text-start">{{ hit.label }}</span>

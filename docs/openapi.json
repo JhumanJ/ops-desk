@@ -17,7 +17,7 @@
   "paths": {
     "/clients": {
       "get": {
-        "summary": "Lister et rechercher. Sans filtre, tous les statuts sont inclus.",
+        "summary": "List and search records. Includes all statuses by default.",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -67,7 +67,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -94,21 +94,21 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "post": {
-        "summary": "Créer une fiche",
+        "summary": "Create a record",
         "x-agent-scope": "write",
         "requestBody": {
           "required": true,
@@ -122,7 +122,7 @@
         },
         "responses": {
           "201": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -132,26 +132,26 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/clients/{id}": {
       "get": {
-        "summary": "Consulter une fiche",
+        "summary": "Get a record",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -167,7 +167,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -177,21 +177,21 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "patch": {
-        "summary": "Modifier les seuls champs fournis avec la version lue",
+        "summary": "Update only the supplied fields using the version you read",
         "x-agent-scope": "write",
         "parameters": [
           {
@@ -217,7 +217,7 @@
         },
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -227,26 +227,26 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/clients/{id}/activity": {
       "get": {
-        "summary": "Lire les 50 dernières modifications, de la plus récente à la plus ancienne",
+        "summary": "Get the last 50 changes, newest first",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -262,7 +262,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -272,23 +272,23 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/contacts": {
       "get": {
-        "summary": "Lister et rechercher. Sans filtre, tous les statuts sont inclus.",
+        "summary": "List and search records. Includes all statuses by default.",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -357,7 +357,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -384,21 +384,21 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "post": {
-        "summary": "Créer une fiche",
+        "summary": "Create a record",
         "x-agent-scope": "write",
         "requestBody": {
           "required": true,
@@ -412,7 +412,7 @@
         },
         "responses": {
           "201": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -422,26 +422,26 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/contacts/{id}": {
       "get": {
-        "summary": "Consulter une fiche",
+        "summary": "Get a record",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -457,7 +457,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -467,21 +467,21 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "patch": {
-        "summary": "Modifier les seuls champs fournis avec la version lue",
+        "summary": "Update only the supplied fields using the version you read",
         "x-agent-scope": "write",
         "parameters": [
           {
@@ -507,7 +507,7 @@
         },
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -517,26 +517,26 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/contacts/{id}/activity": {
       "get": {
-        "summary": "Lire les 50 dernières modifications, de la plus récente à la plus ancienne",
+        "summary": "Get the last 50 changes, newest first",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -552,7 +552,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -562,23 +562,23 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/tasks": {
       "get": {
-        "summary": "Lister et rechercher. Sans filtre, tous les statuts sont inclus.",
+        "summary": "List and search records. Includes all statuses by default.",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -659,7 +659,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -686,21 +686,21 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "post": {
-        "summary": "Créer une fiche",
+        "summary": "Create a record",
         "x-agent-scope": "write",
         "requestBody": {
           "required": true,
@@ -714,7 +714,7 @@
         },
         "responses": {
           "201": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -724,26 +724,26 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/tasks/{id}": {
       "get": {
-        "summary": "Consulter une fiche",
+        "summary": "Get a record",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -759,7 +759,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -769,21 +769,21 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "patch": {
-        "summary": "Modifier les seuls champs fournis avec la version lue",
+        "summary": "Update only the supplied fields using the version you read",
         "x-agent-scope": "write",
         "parameters": [
           {
@@ -809,7 +809,7 @@
         },
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -819,26 +819,26 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/tasks/{id}/activity": {
       "get": {
-        "summary": "Lire les 50 dernières modifications, de la plus récente à la plus ancienne",
+        "summary": "Get the last 50 changes, newest first",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -854,7 +854,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -864,23 +864,23 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/organizations": {
       "get": {
-        "summary": "Lister et rechercher. Sans filtre, tous les statuts sont inclus.",
+        "summary": "List and search records. Includes all statuses by default.",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -942,7 +942,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -969,21 +969,21 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "post": {
-        "summary": "Créer une fiche",
+        "summary": "Create a record",
         "x-agent-scope": "write",
         "requestBody": {
           "required": true,
@@ -997,7 +997,7 @@
         },
         "responses": {
           "201": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -1007,26 +1007,26 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/organizations/{id}": {
       "get": {
-        "summary": "Consulter une fiche",
+        "summary": "Get a record",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -1042,7 +1042,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -1052,21 +1052,21 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "patch": {
-        "summary": "Modifier les seuls champs fournis avec la version lue",
+        "summary": "Update only the supplied fields using the version you read",
         "x-agent-scope": "write",
         "parameters": [
           {
@@ -1092,7 +1092,7 @@
         },
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -1102,26 +1102,26 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/organizations/{id}/activity": {
       "get": {
-        "summary": "Lire les 50 dernières modifications, de la plus récente à la plus ancienne",
+        "summary": "Get the last 50 changes, newest first",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -1137,7 +1137,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -1147,23 +1147,23 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/organizations/{id}/client": {
       "post": {
-        "summary": "Ajouter une organisation aux clients avec le même identifiant et son historique",
+        "summary": "Add an organization to clients while keeping its ID and history",
         "x-agent-scope": "write",
         "parameters": [
           {
@@ -1189,7 +1189,7 @@
         },
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -1199,26 +1199,26 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/search": {
       "get": {
-        "summary": "Recherche globale et suggestions pour les mentions",
+        "summary": "Search the workspace and get mention suggestions",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -1233,7 +1233,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -1280,23 +1280,23 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/meetings": {
       "get": {
-        "summary": "Chercher par titre, compte rendu ou transcription. Les bornes de dates sont incluses.",
+        "summary": "Search by title, notes or transcript. Both dates are inclusive.",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -1406,7 +1406,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -1736,21 +1736,21 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "post": {
-        "summary": "Créer un meeting, même interne. Les clients figurent dans organization_ids.",
+        "summary": "Create an internal or external meeting. Include client IDs in organization_ids.",
         "x-agent-scope": "write",
         "requestBody": {
           "required": true,
@@ -1764,7 +1764,7 @@
         },
         "responses": {
           "201": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -1774,30 +1774,30 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/meetings/options": {
       "get": {
-        "summary": "Personnes, organisations, membres et tâches disponibles",
+        "summary": "List available people, organizations, team members and tasks",
         "x-agent-scope": "read",
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2020,23 +2020,23 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/meetings/{id}": {
       "get": {
-        "summary": "Lire le meeting et ses pièces jointes",
+        "summary": "Get a meeting and its attachments",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -2052,7 +2052,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2062,21 +2062,21 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "patch": {
-        "summary": "Modifier un meeting. Chaque liste fournie remplace les liens correspondants.",
+        "summary": "Update a meeting. Each supplied list replaces the corresponding links.",
         "x-agent-scope": "write",
         "parameters": [
           {
@@ -2102,7 +2102,7 @@
         },
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2112,24 +2112,24 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "delete": {
-        "summary": "Supprimer le meeting avec ses commentaires et fichiers",
+        "summary": "Delete a meeting and its comments and files",
         "x-agent-scope": "write",
         "parameters": [
           {
@@ -2155,7 +2155,7 @@
         },
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2176,26 +2176,26 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/meetings/{id}/activity": {
       "get": {
-        "summary": "Historique du meeting",
+        "summary": "Get meeting activity",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -2211,7 +2211,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2221,23 +2221,23 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/meetings/{id}/comments": {
       "get": {
-        "summary": "Lister les commentaires et réponses",
+        "summary": "List comments and replies",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -2253,7 +2253,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2384,21 +2384,21 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "post": {
-        "summary": "Commenter ou répondre au commentaire racine parent_id",
+        "summary": "Post a comment or reply to a top-level comment using parent_id",
         "x-agent-scope": "write",
         "parameters": [
           {
@@ -2424,7 +2424,7 @@
         },
         "responses": {
           "201": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2434,26 +2434,26 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/meetings/{id}/comments/{commentId}": {
       "patch": {
-        "summary": "Modifier son propre commentaire",
+        "summary": "Edit your own comment",
         "x-agent-scope": "write",
         "parameters": [
           {
@@ -2489,7 +2489,7 @@
         },
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2499,24 +2499,24 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       },
       "delete": {
-        "summary": "Supprimer son propre commentaire sans réponses",
+        "summary": "Delete your own comment if it has no replies",
         "x-agent-scope": "write",
         "parameters": [
           {
@@ -2552,7 +2552,7 @@
         },
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2573,30 +2573,30 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "409": {
-            "description": "Version périmée ou adresse déjà utilisée."
+            "description": "Stale version or email address already in use."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/meetings/attachments": {
       "post": {
-        "summary": "Déposer un fichier privé avant rattachement, 100 Mio maximum",
+        "summary": "Upload a private file before attaching it, up to 100 MiB",
         "x-agent-scope": "write",
         "responses": {
           "201": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2606,19 +2606,19 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "413": {
-            "description": "Fichier vide ou trop volumineux."
+            "description": "The file is empty or too large."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         },
         "requestBody": {
@@ -2645,7 +2645,7 @@
     },
     "/inline/attachments/{id}": {
       "get": {
-        "summary": "Télécharger le fichier, lire ses métadonnées ou lire un média",
+        "summary": "Download a file, inspect its metadata or stream media",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -2679,7 +2679,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Original, média ou métadonnées",
+            "description": "Original file, media or metadata",
             "content": {
               "application/json": {
                 "schema": {
@@ -2707,7 +2707,7 @@
             }
           },
           "206": {
-            "description": "Plage du média",
+            "description": "Media byte range",
             "content": {
               "audio/*": {
                 "schema": {
@@ -2724,33 +2724,33 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "415": {
-            "description": "Format non reconnu."
+            "description": "Unrecognized format."
           },
           "416": {
-            "description": "Plage invalide."
+            "description": "Invalid range."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/members": {
       "get": {
-        "summary": "Lister les responsables possibles",
+        "summary": "List available assignees",
         "x-agent-scope": "read",
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2780,27 +2780,27 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/agent": {
       "get": {
-        "summary": "Vérifier identité, propriétaire et portées",
+        "summary": "Verify agent identity, owner and scopes",
         "x-agent-scope": "read",
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2881,27 +2881,27 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/openapi.json": {
       "get": {
-        "summary": "Lire le contrat filtré par portée",
+        "summary": "Get the OpenAPI specification filtered by scope",
         "x-agent-scope": "read",
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
@@ -2911,27 +2911,27 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/events": {
       "get": {
-        "summary": "Flux SSE. Sur reset tout relire. Sur invalidate relire les fiches liées à current et previous.",
+        "summary": "SSE stream. On reset, refetch active views. On invalidate, refresh records linked to current and previous.",
         "x-agent-scope": "read",
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "text/event-stream": {
                 "schema": {
@@ -2941,23 +2941,23 @@
             }
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }
     },
     "/agent/skill.zip": {
       "get": {
-        "summary": "Télécharger le skill versionné par empreinte SHA-256",
+        "summary": "Download the skill version identified by its SHA-256 digest",
         "x-agent-scope": "read",
         "parameters": [
           {
@@ -2970,7 +2970,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Succès",
+            "description": "Success",
             "content": {
               "application/zip": {
                 "schema": {
@@ -2981,19 +2981,19 @@
             }
           },
           "304": {
-            "description": "Skill inchangé."
+            "description": "Skill unchanged."
           },
           "401": {
-            "description": "Accès absent, expiré ou révoqué."
+            "description": "Credentials are missing, expired or revoked."
           },
           "403": {
-            "description": "Portée insuffisante."
+            "description": "Insufficient permissions."
           },
           "404": {
-            "description": "Ressource introuvable."
+            "description": "Resource not found."
           },
           "422": {
-            "description": "Entrée ou rattachement invalide."
+            "description": "Invalid input or related record."
           }
         }
       }

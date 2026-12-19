@@ -20,11 +20,11 @@ const choices = computed(() => {
 <template>
   <div class="flex items-center gap-1">
     <USelectMenu v-model="value" v-model:search-term="search" :aria-label="label"
-      :items="choices" :loading="isFetching" :search-input="{ placeholder: 'Rechercher…', maxlength: 200 }"
+      :items="choices" :loading="isFetching" :search-input="{ placeholder: 'Search…', maxlength: 200 }"
       value-key="value" :placeholder="label" ignore-filter class="min-w-0 flex-1">
-      <template #empty>Aucun résultat</template>
+      <template #empty>No results</template>
     </USelectMenu>
-    <UButton v-if="value" icon="i-lucide-x" color="neutral" variant="ghost" :aria-label="'Effacer ' + label" @click="value = ''" />
+    <UButton v-if="value" icon="i-lucide-x" color="neutral" variant="ghost" :aria-label="'Clear ' + label" @click="value = ''" />
   </div>
   <OpsState v-if="error" :error="error" @retry="refresh" />
 </template>

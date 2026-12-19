@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<{
   closeLabel?: string
   hideDescription?: boolean
   content?: ModalProps['content']
-}>(), { variant: 'default', closeLabel: 'Fermer' })
+}>(), { variant: 'default', closeLabel: 'Close' })
 
 const open = defineModel<boolean>('open', { required: true })
 const close = computed(() => props.hideClose ? false : { 'aria-label': props.closeLabel, disabled: props.busy })

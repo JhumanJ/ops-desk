@@ -8,7 +8,7 @@ const { data, status, error, refresh } = useMeetingOptions()
 const all = '__all'
 const options = computed(() => meetingRelations.map(field => ({
   ...field,
-  items: [{ value: all, label: 'Tous' }, ...(data.value?.[field.key] ?? []).map(item => ({
+  items: [{ value: all, label: 'All' }, ...(data.value?.[field.key] ?? []).map(item => ({
     value: item.id, label: item.name, description: item.description ?? undefined,
   }))],
 })))
@@ -20,14 +20,14 @@ const options = computed(() => meetingRelations.map(field => ({
       <div class="grid min-w-0 items-end gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <UFormField v-for="field in options" :key="field.key" :label="field.singular" class="min-w-0">
           <USelectMenu :model-value="filters[field.filter] ?? all" :items="field.items" value-key="value"
-            :filter-fields="['label', 'description']" :search-input="{ placeholder: 'Rechercher…' }"
+            :filter-fields="['label', 'description']" :search-input="{ placeholder: 'Search…' }"
             :icon="field.icon" class="w-full min-w-0" :ui="{ content: 'min-w-[min(18rem,calc(100vw-2rem))]' }"
             @update:model-value="$emit('change', { [field.filter]: $event === all ? undefined : $event })">
-            <template #empty>Aucun résultat</template>
+            <template #empty>No results</template>
           </USelectMenu>
         </UFormField>
         <UFormField label="Type" class="min-w-0">
-          <USelect :model-value="filters.kind ?? all" :items="[{ value: all, label: 'Tous les types' }, ...meetingKindOptions]"
+          <USelect :model-value="filters.kind ?? all" :items="[{ value: all, label: 'All types' }, ...meetingKindOptions]"
             class="w-full" @update:model-value="$emit('change', { kind: $event === all ? undefined : $event })" />
         </UFormField>
         <OpsDateRangeFields v-if="!calendar" :from="filters.from" :to="filters.to"
@@ -35,7 +35,7 @@ const options = computed(() => meetingRelations.map(field => ({
       </div>
     </OpsState>
     <div class="flex justify-end">
-      <UButton label="Effacer les filtres" icon="i-lucide-x" size="sm" color="neutral" variant="ghost" @click="$emit('reset')" />
+      <UButton label="Clear filters" icon="i-lucide-x" size="sm" color="neutral" variant="ghost" @click="$emit('reset')" />
     </div>
   </div>
 </template>

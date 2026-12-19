@@ -28,7 +28,7 @@ onBeforeUnmount(() => {
       :src="file.url + '?mode=media'" :aria-label="file.name" class="block w-full"
       @error="failed = true" @loadedmetadata="failed = false" />
     <p v-if="failed" role="alert" class="mt-2 text-xs text-error">
-      Lecture impossible dans ce navigateur. Vous pouvez télécharger le fichier.
+      This browser can’t play this recording. Download the file to play it.
     </p>
   </div>
 </template>

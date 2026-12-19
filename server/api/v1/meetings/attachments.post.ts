@@ -6,7 +6,7 @@ export default defineEventHandler(async event => {
   const actor = await requireActor(event, 'write')
   const parts = await readMultipartFormData(event)
   const file = parts?.[0]
-  if (!file?.filename || file.name !== 'file' || parts?.length !== 1) failure(422, 'Un fichier est requis.')
+  if (!file?.filename || file.name !== 'file' || parts?.length !== 1) failure(422, 'A file is required.')
   const result = await uploadFile(actor, file.filename, file.data)
   setResponseStatus(event, 201)
   return result

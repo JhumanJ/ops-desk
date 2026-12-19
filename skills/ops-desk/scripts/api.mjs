@@ -13,7 +13,7 @@ async function main() {
   if (!updating && (positionals.length !== 2 || !['GET','POST','PATCH','DELETE'].includes(method) ||
     !path.startsWith('/') || path.startsWith('//') || (method === 'GET') === Boolean(values.json || values.file) ||
     (values.file && (values.json || method !== 'POST' || !/^\/(?:api\/v1\/)?meetings\/attachments$/.test(path))))) {
-    throw new Error('Usage: node api.mjs update | GET /route | <POST|PATCH|DELETE> /route --json <fichier|-> | POST /meetings/attachments --file <fichier>')
+    throw new Error('Usage: node api.mjs update | GET /route | <POST|PATCH|DELETE> /route --json <file|-> | POST /meetings/attachments --file <file>')
   }
   const saved = await readFile(new URL('../origin.txt', import.meta.url), 'utf8').catch(error => {
     if (error.code !== 'ENOENT') throw error
@@ -23,27 +23,27 @@ async function main() {
   if (!origin || origin.pathname !== '/' || origin.search || origin.hash || origin.username || origin.password ||
     !(origin.protocol === 'https:' ||
       (origin.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(origin.hostname)))) {
-    throw new Error('Configurer une origine HTTPS ou HTTP locale dans origin.txt ou OPS_DESK_URL.')
+    throw new Error('Set an HTTPS or local HTTP origin in origin.txt or OPS_DESK_URL.')
   }
   const token = process.env.OPS_DESK_TOKEN?.trim()
-  if (!/^ops_[\w-]{43}$/.test(token ?? '')) throw new Error('Configurer OPS_DESK_TOKEN dans le gestionnaire de secrets.')
+  if (!/^ops_[\w-]{43}$/.test(token ?? '')) throw new Error('Set OPS_DESK_TOKEN in your secret manager.')
   const url = updating ? null : new URL(path.startsWith('/api/v1/') ? path : '/api/v1' + path, origin)
   if (url && (url.origin !== origin.origin || !url.pathname.startsWith('/api/v1/') || url.hash)) {
-    throw new Error('Chemin API invalide.')
+    throw new Error('Invalid API path.')
   }
   const installed = URL.parse(saved.trim())
   if (installed && installed.href !== origin.href) {
-    throw new Error('Cette adresse diffère de l’origine enregistrée dans origin.txt.')
+    throw new Error('This URL differs from the origin saved in origin.txt.')
   }
   if (updating || (installed && process.env.OPS_DESK_AUTO_UPDATE !== '0')) {
-    if (!installed) throw new Error('La mise à jour exige l’origine enregistrée dans origin.txt.')
+    if (!installed) throw new Error('Updates require the origin saved in origin.txt.')
     try {
       const status = await updateSkill({ origin, token, force: updating })
-      if (status === 'updated') console.error('Skill mis à jour. Relire SKILL.md avant de poursuivre.')
+      if (status === 'updated') console.error('Skill updated. Read SKILL.md again before continuing.')
       if (updating) console.log(JSON.stringify({ status }))
     } catch (error) {
       if (updating) throw error
-      console.error('Mise à jour indisponible. ' + error.message)
+      console.error('Update unavailable. ' + error.message)
     }
   }
   if (updating) return
@@ -60,7 +60,7 @@ async function main() {
   }
   const response = await fetch(url, { method, headers, body, redirect: 'error', signal: AbortSignal.timeout(values.file ? 300000 : 30000) })
   if (response.ok && response.headers.has('content-disposition') && process.stdout.isTTY) {
-    throw new Error('Rediriger le téléchargement vers un fichier.')
+    throw new Error('Redirect the download to a file.')
   }
   if (!response.ok) {
     console.error('HTTP ' + response.status)
@@ -70,6 +70,6 @@ async function main() {
 }
 
 main().catch(error => {
-  console.error(error instanceof SyntaxError ? 'JSON invalide.' : error.message)
+  console.error(error instanceof SyntaxError ? 'Invalid JSON.' : error.message)
   process.exitCode = 1
 })

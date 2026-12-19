@@ -26,7 +26,7 @@ const view = defineModel<string>({ required: true })
 </template>
 
 <style scoped>
-/* Le fond actif passe du pseudo-élément à l’indicateur après hydratation. */
+/* After hydration, the active background moves from the pseudo-element to the indicator. */
 :deep([data-slot="indicator"]),
 :deep([data-slot="trigger"]),
 :deep([data-slot="trigger"]::before) {

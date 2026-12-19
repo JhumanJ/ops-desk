@@ -8,8 +8,8 @@ const files = ref([...(original?.attachments ?? [])])
 const uploading = ref(false)
 const { busy: saving, error, run } = useOpsMutation({ showPendingToast: false })
 const busy = computed(() => saving.value || uploading.value)
-const label = original ? 'Enregistrer' : props.parentId ? 'Publier la réponse' : 'Commenter'
-const placeholder = props.parentId ? 'Votre réponse' : 'Ajouter un commentaire'
+const label = original ? 'Save' : props.parentId ? 'Post reply' : 'Post comment'
+const placeholder = props.parentId ? 'Your reply' : 'Add a comment'
 
 async function save() {
   if (busy.value || (!body.value.trim() && !files.value.length)) return
@@ -17,7 +17,7 @@ async function save() {
   const result = await run(() => $fetch<MeetingComment>(original ? url + '/' + original.id : url, {
     method: original ? 'PATCH' : 'POST',
     body: { body: body.value, attachment_ids: files.value.map(file => file.id), parent_id: props.parentId, version: original?.version },
-  }), original ? 'Commentaire modifié' : 'Commentaire publié')
+  }), original ? 'Comment updated' : 'Comment posted')
   if (result) {
     body.value = ''
     files.value = []
@@ -33,7 +33,7 @@ async function save() {
     <div class="flex flex-wrap gap-2 items-end justify-between">
       <MeetingFiles v-model:files="files" editable compact :disabled="busy" @uploading="uploading = $event" />
       <div class="flex ms-auto gap-2">
-        <UButton v-if="current || parentId" label="Annuler" color="neutral" variant="ghost" :disabled="busy" @click="emit('cancel')" />
+        <UButton v-if="current || parentId" label="Cancel" color="neutral" variant="ghost" :disabled="busy" @click="emit('cancel')" />
         <ShortcutHint shortcut="Enter" :text="label">
           <UButton type="submit" size="sm" :label="label" :loading="saving" :disabled="busy || (!body.trim() && !files.length)" />
         </ShortcutHint>

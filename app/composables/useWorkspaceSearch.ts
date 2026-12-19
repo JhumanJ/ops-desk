@@ -1,8 +1,8 @@
 import type { SearchHit } from '#shared/meetings'
 
 export const hitLabels = {
-  contacts: 'Personne', organizations: 'Organisation', clients: 'Client',
-  meetings: 'Meeting', tasks: 'Tâche', members: 'Équipe',
+  contacts: 'Person', organizations: 'Organization', clients: 'Client',
+  meetings: 'Meeting', tasks: 'Task', members: 'Team',
 }
 export function hitPath(hit: SearchHit) {
   return '/' + hit.kind + '/' + hit.id

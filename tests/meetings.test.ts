@@ -18,19 +18,19 @@ test('the published contract scopes every meeting and directory operation', () =
 
 test('internal meetings need no client and rejected inputs never imply a date or a person', () => {
   const id = randomUUID()
-  expect(meetingInput.parse({ title:'  Équipe ' })).toEqual({ title:'Équipe' })
+  expect(meetingInput.parse({ title:'  Team ' })).toEqual({ title:'Team' })
   for (const change of [
     { title:' ' },{ occurred_on:'2027-02-29' },{ start_time:'25:00' },
     { contact_ids:[id,id.toUpperCase()] },{ organization_ids:[null] },{ duration_minutes:0 },
     { unknown:true },{ source_url:'file:///notes' },
-  ]) expect(meetingInput.safeParse({title:'Point',...change}).success).toBe(false)
+  ]) expect(meetingInput.safeParse({title:'Check-in',...change}).success).toBe(false)
   expect(meetingPatchInput.safeParse({ notes:'test' }).success).toBe(false)
   expect(meetingQuery.safeParse({from:'2027-02-01',to:'2027-01-30'}).success).toBe(false)
 })
 
 test('editing notes keeps untouched relationship and attachment arrays out of the patch', () => {
   const before = { notes:'',contact_ids:[randomUUID()],attachment_ids:[randomUUID()] }
-  expect(directoryChanges({ ...before,notes:'Décisions',contact_ids:[...before.contact_ids] },before)).toEqual({ notes:'Décisions' })
+  expect(directoryChanges({ ...before,notes:'Decisions',contact_ids:[...before.contact_ids] },before)).toEqual({ notes:'Decisions' })
   expect(directoryChanges({ ...before,attachment_ids:[] },before)).toEqual({ attachment_ids:[] })
 })
 

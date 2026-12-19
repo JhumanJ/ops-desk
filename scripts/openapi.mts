@@ -23,12 +23,12 @@ function operation(summary: string, data: unknown, options: {
     ...(options.parameters && { parameters: options.parameters }),
     ...(options.body && { requestBody: { required: true, content: json(ref(options.body)) } }),
     responses: {
-      [status]: { description: 'Succès', content: options.media ? { [options.media]: { schema: data } } : json(data) },
-      '401': { description: 'Accès absent, expiré ou révoqué.' },
-      '403': { description: 'Portée insuffisante.' },
-      '404': { description: 'Ressource introuvable.' },
-      ...(options.body && { '409': { description: 'Version périmée ou adresse déjà utilisée.' } }),
-      '422': { description: 'Entrée ou rattachement invalide.' },
+      [status]: { description: 'Success', content: options.media ? { [options.media]: { schema: data } } : json(data) },
+      '401': { description: 'Credentials are missing, expired or revoked.' },
+      '403': { description: 'Insufficient permissions.' },
+      '404': { description: 'Resource not found.' },
+      ...(options.body && { '409': { description: 'Stale version or email address already in use.' } }),
+      '422': { description: 'Invalid input or related record.' },
     },
   }
 }
@@ -48,16 +48,16 @@ for (const kind of resources) {
     properties: { items: { type: 'array', items: ref(name) }, total: { type: 'integer', minimum: 0 } },
   }
   paths[base] = {
-    get: operation('Lister et rechercher. Sans filtre, tous les statuts sont inclus.', page, { parameters }),
-    post: operation('Créer une fiche', ref(name), { body: name + 'Create', created: true }),
+    get: operation('List and search records. Includes all statuses by default.', page, { parameters }),
+    post: operation('Create a record', ref(name), { body: name + 'Create', created: true }),
   }
   paths[base + '/{id}'] = {
-    get: operation('Consulter une fiche', ref(name), { parameters: [uuid] }),
-    patch: operation('Modifier les seuls champs fournis avec la version lue', ref(name),
+    get: operation('Get a record', ref(name), { parameters: [uuid] }),
+    patch: operation('Update only the supplied fields using the version you read', ref(name),
       { parameters: [uuid], body: name + 'Update' }),
   }
   paths[base + '/{id}/activity'] = {
-    get: operation('Lire les 50 dernières modifications, de la plus récente à la plus ancienne', ref('Activity'), { parameters: [uuid] }),
+    get: operation('Get the last 50 changes, newest first', ref('Activity'), { parameters: [uuid] }),
   }
 }
 const idOnly = schema(z.strictObject({ id: z.uuid() }))
@@ -75,67 +75,67 @@ schemas.CommentUpdate = schema(commentPatch)
 schemas.Version = schema(versionInput)
 schemas.File = schema(fileSchema)
 paths['/organizations/{id}/client'] = {
-  post: operation('Ajouter une organisation aux clients avec le même identifiant et son historique', ref('Client'),
+  post: operation('Add an organization to clients while keeping its ID and history', ref('Client'),
     { parameters: [uuid], body: 'Promotion' }),
 }
-paths['/search'] = { get: operation('Recherche globale et suggestions pour les mentions',schema(z.array(hitSchema)),
+paths['/search'] = { get: operation('Search the workspace and get mention suggestions',schema(z.array(hitSchema)),
   { parameters: params(searchQuery) }) }
 paths['/meetings'] = {
-  get: operation('Chercher par titre, compte rendu ou transcription. Les bornes de dates sont incluses.',
+  get: operation('Search by title, notes or transcript. Both dates are inclusive.',
     schema(z.strictObject({ items: z.array(meetingSummary),total: z.int() })),{ parameters: params(meetingQuery) }),
-  post: operation('Créer un meeting, même interne. Les clients figurent dans organization_ids.',ref('Meeting'),
+  post: operation('Create an internal or external meeting. Include client IDs in organization_ids.',ref('Meeting'),
     { body: 'MeetingCreate', created: true }),
 }
-paths['/meetings/options'] = { get: operation('Personnes, organisations, membres et tâches disponibles',schema(meetingOptionsSchema)) }
+paths['/meetings/options'] = { get: operation('List available people, organizations, team members and tasks',schema(meetingOptionsSchema)) }
 paths['/meetings/{id}'] = {
-  get: operation('Lire le meeting et ses pièces jointes',ref('Meeting'),{ parameters: [uuid] }),
-  patch: operation('Modifier un meeting. Chaque liste fournie remplace les liens correspondants.',ref('Meeting'),
+  get: operation('Get a meeting and its attachments',ref('Meeting'),{ parameters: [uuid] }),
+  patch: operation('Update a meeting. Each supplied list replaces the corresponding links.',ref('Meeting'),
     { parameters: [uuid], body: 'MeetingUpdate' }),
-  delete: operation('Supprimer le meeting avec ses commentaires et fichiers',idOnly,{ parameters: [uuid],body: 'Version' }),
+  delete: operation('Delete a meeting and its comments and files',idOnly,{ parameters: [uuid],body: 'Version' }),
 }
-paths['/meetings/{id}/activity'] = { get: operation('Historique du meeting', ref('Activity'),{ parameters: [uuid] }) }
+paths['/meetings/{id}/activity'] = { get: operation('Get meeting activity', ref('Activity'),{ parameters: [uuid] }) }
 paths['/meetings/{id}/comments'] = {
-  get: operation('Lister les commentaires et réponses',schema(z.array(commentSchema)),{ parameters: [uuid] }),
-  post: operation('Commenter ou répondre au commentaire racine parent_id',ref('Comment'),
+  get: operation('List comments and replies',schema(z.array(commentSchema)),{ parameters: [uuid] }),
+  post: operation('Post a comment or reply to a top-level comment using parent_id',ref('Comment'),
     { parameters: [uuid],body: 'CommentCreate',created: true }),
 }
 paths['/meetings/{id}/comments/{commentId}'] = {
-  patch: operation('Modifier son propre commentaire',ref('Comment'),{ parameters: commentParams, body: 'CommentUpdate' }),
-  delete: operation('Supprimer son propre commentaire sans réponses',idOnly,{ parameters: commentParams,body: 'Version' }),
+  patch: operation('Edit your own comment',ref('Comment'),{ parameters: commentParams, body: 'CommentUpdate' }),
+  delete: operation('Delete your own comment if it has no replies',idOnly,{ parameters: commentParams,body: 'Version' }),
 }
 const binary = { type: 'string',format: 'binary' }
-const upload = operation('Déposer un fichier privé avant rattachement, 100 Mio maximum',ref('File'),{ created: true })
+const upload = operation('Upload a private file before attaching it, up to 100 MiB',ref('File'),{ created: true })
 paths['/meetings/attachments'] = { post: {
   ...upload, 'x-agent-scope': 'write',
   requestBody: { required: true, content: { 'multipart/form-data': { schema: {
     type: 'object', required: ['file'], properties: { file: binary },additionalProperties: false,
   } } } },
-  responses: { ...upload.responses, '413': { description: 'Fichier vide ou trop volumineux.' } },
+  responses: { ...upload.responses, '413': { description: 'The file is empty or too large.' } },
 } }
-const file = operation('Télécharger le fichier, lire ses métadonnées ou lire un média',binary,{ parameters: [
+const file = operation('Download a file, inspect its metadata or stream media',binary,{ parameters: [
   uuid,{ name: 'mode', in: 'query', schema: { type: 'string',enum: ['metadata','media'] } },
   { name: 'Range',in: 'header',schema: { type: 'string' } },
 ] })
 const media = { 'audio/*': { schema: binary }, 'video/*': { schema: binary } }
 paths['/inline/attachments/{id}'] = { get: { ...file, responses: {
   ...file.responses,
-  '200': { description: 'Original, média ou métadonnées',content: {
+  '200': { description: 'Original file, media or metadata',content: {
     ...json(ref('File')), ...media, 'application/octet-stream': { schema: binary },
   } },
-  '206': { description: 'Plage du média',content: media },
-  '415': { description: 'Format non reconnu.' },'416': { description: 'Plage invalide.' },
+  '206': { description: 'Media byte range',content: media },
+  '415': { description: 'Unrecognized format.' },'416': { description: 'Invalid range.' },
 } } }
-paths['/members'] = { get: operation('Lister les responsables possibles', schema(members)) }
-paths['/agent'] = { get: operation('Vérifier identité, propriétaire et portées', schema(agentInfo)) }
-paths['/openapi.json'] = { get: operation('Lire le contrat filtré par portée', { type: 'object' }) }
+paths['/members'] = { get: operation('List available assignees', schema(members)) }
+paths['/agent'] = { get: operation('Verify agent identity, owner and scopes', schema(agentInfo)) }
+paths['/openapi.json'] = { get: operation('Get the OpenAPI specification filtered by scope', { type: 'object' }) }
 paths['/events'] = {
-  get: operation('Flux SSE. Sur reset tout relire. Sur invalidate relire les fiches liées à current et previous.',
+  get: operation('SSE stream. On reset, refetch active views. On invalidate, refresh records linked to current and previous.',
     { type: 'string' }, { media: 'text/event-stream' }),
 }
-const download = operation('Télécharger le skill versionné par empreinte SHA-256', { type: 'string', format: 'binary' },
+const download = operation('Download the skill version identified by its SHA-256 digest', { type: 'string', format: 'binary' },
   { media: 'application/zip', parameters: [{ name: 'If-None-Match', in: 'header', schema: { type: 'string' } }] })
 paths['/agent/skill.zip'] = { get: {
-  ...download, responses: { ...download.responses, '304': { description: 'Skill inchangé.' } },
+  ...download, responses: { ...download.responses, '304': { description: 'Skill unchanged.' } },
 } }
 const document = {
   openapi: '3.1.0', info: { title: 'Ops Desk', version: '1.1.0' },
@@ -145,7 +145,7 @@ const document = {
 const target = new URL('../docs/openapi.json', import.meta.url)
 const serialized = JSON.stringify(document, null, 2) + '\n'
 if (process.argv.includes('--check')) {
-  if (await readFile(target, 'utf8') !== serialized) throw new Error('Contrat obsolète. Exécuter pnpm openapi.')
+  if (await readFile(target, 'utf8') !== serialized) throw new Error('OpenAPI specification is out of date. Run pnpm openapi.')
 } else {
   await writeFile(target, serialized)
 }

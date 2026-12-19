@@ -25,7 +25,7 @@ async function upload(files: File[]) {
   drag.value = false
   if (!files.length || busy.value || props.disabled || !props.editable) return
   if (props.files.length + files.length > 500) {
-    error.value = 'Un meeting peut contenir jusqu’à 500 pièces jointes.'
+    error.value = 'A meeting can have up to 500 attachments.'
     return
   }
   await run(async () => {
@@ -34,7 +34,7 @@ async function upload(files: File[]) {
     for (const file of files) {
       try {
         if (!file.size || file.size > maxMeetingFileSize) {
-          failures.push(file.name + (file.size ? ` · Limite de ${maxMeetingFileSize / 1024 ** 2} Mio dépassée` : ' · Fichier vide'))
+          failures.push(file.name + (file.size ? ` · Exceeds the ${maxMeetingFileSize / 1024 ** 2} MiB limit` : ' · Empty file'))
           continue
         }
         const body = new FormData()
@@ -53,7 +53,7 @@ async function upload(files: File[]) {
 
 <template>
   <div class="space-y-2">
-    <OpsListTransition tag="ul" aria-label="Pièces jointes du meeting" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-2">
+    <OpsListTransition tag="ul" aria-label="Meeting attachments" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-2">
       <li v-for="file in files" :key="file.id" class="min-w-0">
         <div class="flex items-center gap-1 rounded-lg border border-default px-2 py-1.5">
           <a :href="file.url" download class="flex flex-1 items-center gap-2 min-w-0 p-1 text-primary hover:underline" :title="file.name">
@@ -61,15 +61,15 @@ async function upload(files: File[]) {
             <span class="truncate text-sm">{{ file.name }}</span>
           </a>
           <UButton v-if="readTranscript && transcriptCandidate(file)" icon="i-lucide-text-search" size="xs" color="neutral" variant="ghost"
-            :aria-label="'Lire comme transcription · ' + file.name" title="Lire comme transcription" @click="emit('transcript',file.id)" />
-          <UButton v-if="editable" :disabled="disabled || busy" :aria-label="'Retirer ' + file.name"
+            :aria-label="'Use as transcript · ' + file.name" title="Use as transcript" @click="emit('transcript',file.id)" />
+          <UButton v-if="editable" :disabled="disabled || busy" :aria-label="'Remove ' + file.name"
             icon="i-lucide-x" size="xs" color="neutral" variant="ghost" @click="remove(file.id)" />
         </div>
       </li>
     </OpsListTransition>
     <div v-if="editable">
-      <input ref="input" type="file" aria-label="Pièces jointes" multiple hidden :disabled="disabled || busy" @change="select">
-      <UButton :label="compact ? 'Joindre' : `Joindre des fichiers · ${maxMeetingFileSize / 1024 ** 2} Mio par fichier`" type="button" color="neutral" variant="outline" icon="i-lucide-paperclip"
+      <input ref="input" type="file" aria-label="Attachments" multiple hidden :disabled="disabled || busy" @change="select">
+      <UButton :label="compact ? 'Attach' : `Attach files · ${maxMeetingFileSize / 1024 ** 2} MiB per file`" type="button" color="neutral" variant="outline" icon="i-lucide-paperclip"
         class="justify-center" :class="[compact ? '' : 'w-full border border-dashed py-3 ring-0', drag ? 'border-primary bg-primary/10' : 'border-accented']"
         :loading="busy" :disabled="disabled || busy" @click="input?.click()"
         @dragover.prevent="drag = true" @dragleave.prevent="drag = false" @drop.prevent="upload(Array.from($event.dataTransfer?.files ?? []))" />

@@ -7,7 +7,7 @@
     "node": "^24.15.0 || >=26.0.0"
   },
   "name": "ops-desk",
-  "description": "Un outil interne pour une équipe et ses agents, avec annuaire, tâches et meetings en temps réel.",
+  "description": "An internal workspace for a team and its agents, with a directory, tasks and meetings that update in real time.",
   "license": "MIT",
   "scripts": {
     "local": "node scripts/prepare-local.mjs && pnpm dev",

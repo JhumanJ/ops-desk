@@ -17,14 +17,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown',shortcut))
 
 <template>
   <div class="max-lg:col-start-2 max-lg:row-start-1 max-lg:justify-self-start lg:mx-4">
-    <ShortcutHint shortcut="K" modifier text="Recherche globale">
-      <UButton color="neutral" variant="outline" aria-label="Recherche globale" icon="i-lucide-search" class="lg:w-full" @click="open = true">
-        <span class="max-lg:hidden">Rechercher</span><UKbd value="meta" class="ms-auto max-lg:hidden" /><UKbd value="K" class="max-lg:hidden" />
+    <ShortcutHint shortcut="K" modifier text="Global search">
+      <UButton color="neutral" variant="outline" aria-label="Global search" icon="i-lucide-search" class="lg:w-full" @click="open = true">
+        <span class="max-lg:hidden">Search</span><UKbd value="meta" class="ms-auto max-lg:hidden" /><UKbd value="K" class="max-lg:hidden" />
       </UButton>
     </ShortcutHint>
-    <OpsModal v-if="open" v-model:open="open" title="Recherche globale">
+    <OpsModal v-if="open" v-model:open="open" title="Global search">
       <template #body>
-        <UInput v-model="term" autofocus icon="i-lucide-search" aria-label="Rechercher partout" placeholder="Nom, e-mail, tâche, réunion…" class="w-full" maxlength="200"
+        <UInput v-model="term" autofocus icon="i-lucide-search" aria-label="Search everywhere" placeholder="Name, email, task, meeting…" class="w-full" maxlength="200"
           @keydown.enter.prevent="data?.[0] && (open = false, navigateTo(hitPath(data[0])))" />
         <OpsState :pending="status === 'pending'" :error="error" @retry="refresh()">
           <OpsListTransition tag="ul" variant="divided" class="mt-3 max-h-[50dvh] overflow-y-auto">
@@ -36,7 +36,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown',shortcut))
               </NuxtLink>
             </li>
           </OpsListTransition>
-          <OpsState v-if="data && !data.length" empty="Aucun résultat" empty-variant="padded" />
+          <OpsState v-if="data && !data.length" empty="No results" empty-variant="padded" />
         </OpsState>
       </template>
     </OpsModal>

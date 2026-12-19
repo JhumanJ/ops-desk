@@ -12,10 +12,10 @@ export const meetingKindOptions = meetingKinds.map(value => ({
 }))
 
 export const meetingRelations = [
-  { key: 'organizations', input: 'organization_ids', filter: 'organization_id', label: 'Organisations', singular: 'Organisation ou client', icon: 'i-lucide-building' },
-  { key: 'contacts', input: 'contact_ids', filter: 'contact_id', label: 'Personnes', singular: 'Personne', icon: 'i-lucide-contact-round' },
-  { key: 'participants', input: 'participant_ids', filter: 'participant_id', label: 'Équipe', singular: 'Membre de l’équipe', icon: 'i-lucide-users' },
-  { key: 'tasks', input: 'task_ids', filter: 'task_id', label: 'Tâches', singular: 'Tâche', icon: 'i-lucide-list-checks' },
+  { key: 'organizations', input: 'organization_ids', filter: 'organization_id', label: 'Organizations', singular: 'Organization or client', icon: 'i-lucide-building' },
+  { key: 'contacts', input: 'contact_ids', filter: 'contact_id', label: 'People', singular: 'Person', icon: 'i-lucide-contact-round' },
+  { key: 'participants', input: 'participant_ids', filter: 'participant_id', label: 'Team', singular: 'Team member', icon: 'i-lucide-users' },
+  { key: 'tasks', input: 'task_ids', filter: 'task_id', label: 'Tasks', singular: 'Task', icon: 'i-lucide-list-checks' },
 ] as const
 
 export function meetingResourceLink(kind: keyof MeetingOptions, item: MeetingRef) {
@@ -23,11 +23,15 @@ export function meetingResourceLink(kind: keyof MeetingOptions, item: MeetingRef
 }
 
 export function today() {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date())
+  // Keep the API date in ISO order regardless of the browser’s regional settings.
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date())
+  return ['year', 'month', 'day'].map(type => parts.find(part => part.type === type)!.value).join('-')
 }
 
 export function monthLabel(date: string) {
-  return new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(date))
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(date))
 }
 
 export function meetingDuration(minutes?: number | null) {

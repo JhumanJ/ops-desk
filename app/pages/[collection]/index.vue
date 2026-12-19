@@ -18,9 +18,9 @@ const status = ref(kind === 'tasks' ? 'pending' : 'all')
 const mine = ref(false)
 const portfolio = ref('all')
 const portfolioFilters = [
-  { label: 'Toutes les organisations', value: 'all' },
-  { label: 'Dans le portefeuille', value: 'true' },
-  { label: 'Hors portefeuille', value: 'false' },
+  { label: 'All organizations', value: 'all' },
+  { label: 'Clients only', value: 'true' },
+  { label: 'Non-clients only', value: 'false' },
 ]
 const session = useOpsSession()
 const clientId = (kind === 'contacts' || kind === 'tasks') && typeof route.query.client_id === 'string' ? route.query.client_id : undefined
@@ -28,8 +28,8 @@ const contactId = kind === 'tasks' && typeof route.query.contact_id === 'string'
 const organizationId = kind === 'contacts' && typeof route.query.organization_id === 'string' ? route.query.organization_id : undefined
 const parent = useRecord(contactId ? 'contacts' : organizationId ? 'organizations' : 'clients', contactId ?? organizationId ?? clientId)
 const statuses = [
-  { value: 'all', label: 'Tous les statuts' },
-  ...(kind === 'tasks' ? [{ value: 'pending', label: 'À traiter' }] : []),
+  { value: 'all', label: 'All statuses' },
+  ...(kind === 'tasks' ? [{ value: 'pending', label: 'Pending' }] : []),
   ...states[kind].map(value => ({ value, label: labels[value] })),
 ]
 watch([query, status, mine, portfolio], () => { page.value = 1 }, { flush: 'sync' })
@@ -58,29 +58,29 @@ function saved() {
       <ShortcutHint shortcut="N" :text="section.newLabel">
         <UButton :aria-label="section.newLabel" icon="i-lucide-plus" @click="editor = {}">
           <span class="max-[380px]:hidden">{{ section.newLabel }}</span>
-          <span class="min-[381px]:hidden">Ajouter</span>
+          <span class="min-[381px]:hidden">Add</span>
         </UButton>
       </ShortcutHint>
     </header>
     <div class="flex items-center gap-2 flex-wrap">
-      <OpsViewTabs v-if="directory" v-model="tab" label="Annuaire" :items="[
-        { label: 'Personnes', value: 'contacts', icon: 'i-lucide-users' },
-        { label: 'Organisations', value: 'organizations', icon: 'i-lucide-building' },
+      <OpsViewTabs v-if="directory" v-model="tab" label="Directory" :items="[
+        { label: 'People', value: 'contacts', icon: 'i-lucide-users' },
+        { label: 'Organizations', value: 'organizations', icon: 'i-lucide-building' },
       ]" />
-      <OpsSearchInput v-model="search" label="Rechercher" :maxlength="200" clearable />
-      <USelect v-if="kind === 'organizations'" v-model="portfolio" :items="portfolioFilters" aria-label="Filtrer par portefeuille" class="max-w-full" />
-      <USelect v-model="status" :items="statuses" aria-label="Filtrer par statut" class="min-w-32" />
+      <OpsSearchInput v-model="search" label="Search" :maxlength="200" clearable />
+      <USelect v-if="kind === 'organizations'" v-model="portfolio" :items="portfolioFilters" aria-label="Filter by client status" class="max-w-full" />
+      <USelect v-model="status" :items="statuses" aria-label="Filter by status" class="min-w-32" />
       <UButton v-if="kind === 'tasks'" :color="mine ? 'primary' : 'neutral'" :variant="mine ? 'soft' : 'outline'"
-        icon="i-lucide-user-round" label="Mes tâches" :aria-pressed="mine" @click="mine = !mine" />
+        icon="i-lucide-user-round" label="My tasks" :aria-pressed="mine" @click="mine = !mine" />
       <UButton v-if="clientId || organizationId || contactId" :to="'/' + kind" variant="soft" trailing-icon="i-lucide-x"
-        :label="parent.data.value ? entryName(parent.data.value) : 'Retirer le filtre'" />
+        :label="parent.data.value ? entryName(parent.data.value) : 'Remove filter'" />
     </div>
     <OpsState :pending="loading === 'pending'" :error="error" @retry="refresh">
       <div>
         <div v-if="directory && data?.items.length" class="hidden md:grid directory-columns px-5 py-2 text-xs font-medium text-muted">
-          <span>{{ kind === 'contacts' ? 'Personne' : 'Organisation' }}</span>
-          <span>{{ kind === 'contacts' ? 'Organisation' : 'Portefeuille' }}</span>
-          <span>E-mail</span><span>Téléphone</span>
+          <span>{{ kind === 'contacts' ? 'Person' : 'Organization' }}</span>
+          <span>{{ kind === 'contacts' ? 'Organization' : 'Client status' }}</span>
+          <span>Email</span><span>Phone</span>
         </div>
         <OpsListTransition tag="ul" variant="panel" class="overflow-hidden">
           <template v-for="row in data?.items" :key="row.id">
@@ -88,8 +88,8 @@ function saved() {
             <RecordRow v-else :item="row" @edit="editor = { record: row }" @changed="refresh" />
           </template>
         </OpsListTransition>
-        <OpsState v-if="!data?.items.length" :icon="section.icon" title="Aucun résultat"
-          :empty="query || mine || portfolio !== 'all' || clientId || organizationId || contactId || status !== 'all' ? 'Changez les filtres ou créez une fiche.' : section.empty" />
+        <OpsState v-if="!data?.items.length" :icon="section.icon" title="No results"
+          :empty="query || mine || portfolio !== 'all' || clientId || organizationId || contactId || status !== 'all' ? 'Change your filters or create a record.' : section.empty" />
         <OpsPagination v-model:page="page" :disabled="isFetching" :has-more="(data?.total ?? 0) > page * limit"
           label="Pagination" variant="standalone" :pages="Math.ceil((data?.total ?? 0) / limit)" />
       </div>

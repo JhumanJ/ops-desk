@@ -19,7 +19,7 @@ export function useOpsMutation({ showPendingToast = true, onBusyChange }: Mutati
     let pendingToastId: string | number | undefined
     const timer = showPendingToast ? setTimeout(() => {
       pendingToastId = toast.add({
-        title: 'Traitement en cours…', icon: 'i-lucide-loader-circle', color: 'neutral',
+        title: 'Working…', icon: 'i-lucide-loader-circle', color: 'neutral',
         duration: 0, progress: false, close: false, ui: { icon: 'motion-safe:animate-spin' }
       }).id
     }, 350) : undefined

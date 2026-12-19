@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth' })
-useHead({ title: 'Connexion' })
+useHead({ title: 'Sign in' })
 const email = useState('login-email', () => '')
 const password = ref('')
 const route = useRoute()
@@ -19,20 +19,20 @@ async function login() {
 
 <template>
   <div>
-    <h1 class="text-2xl">Connexion</h1>
-    <p class="text-sm text-muted mt-1.5">Accédez à l’espace de votre équipe.</p>
+    <h1 class="text-2xl">Sign in</h1>
+    <p class="text-sm text-muted mt-1.5">Access your team workspace.</p>
   </div>
   <form method="post" class="space-y-4" @submit.prevent="login">
-    <UFormField label="Adresse e-mail" name="email">
+    <UFormField label="Email address" name="email">
       <UInput :disabled="!ready || busy" v-model="email" type="email" autocomplete="username" required size="lg" class="w-full" />
     </UFormField>
-    <UFormField label="Mot de passe" name="password">
+    <UFormField label="Password" name="password">
       <UInput :disabled="!ready || busy" v-model="password" type="password" autocomplete="current-password" required size="lg" class="w-full" />
     </UFormField>
     <UAlert v-if="error" :title="error" role="alert" color="error" variant="soft" />
-    <ShortcutHint shortcut="Enter" text="Se connecter">
-      <UButton label="Se connecter" block size="lg" type="submit" :loading="busy" :disabled="!ready" />
+    <ShortcutHint shortcut="Enter" text="Sign in">
+      <UButton label="Sign in" block size="lg" type="submit" :loading="busy" :disabled="!ready" />
     </ShortcutHint>
   </form>
-  <p class="text-xs leading-relaxed text-muted">Pour rejoindre l’équipe ou réinitialiser votre mot de passe, demandez un lien à votre administrateur.</p>
+  <p class="text-xs leading-relaxed text-muted">Ask your administrator for a link to join the team or reset your password.</p>
 </template>

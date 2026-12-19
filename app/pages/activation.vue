@@ -12,35 +12,35 @@ const { busy, error, run } = useOpsMutation({ showPendingToast: false })
 onMounted(() => {
   code.value = window.location.hash.slice(1)
   if (code.value) history.replaceState(history.state, '', window.location.pathname + window.location.search)
-  else error.value = 'Rouvrez votre lien personnel pour continuer.'
+  else error.value = 'Open your personal link again to continue.'
 })
 async function activate() {
   await run(async () => {
-    if (password.value !== confirm.value) throw new Error('Les mots de passe ne correspondent pas.')
+    if (password.value !== confirm.value) throw new Error('The passwords do not match.')
     const result = await $fetch<{ email: string }>('/api/auth/activate', {
       method: 'POST', body: { code: code.value, name: reset ? undefined : name.value, password: password.value },
     })
     email.value = result.email
-    await navigateTo('/connexion', { replace: true })
-  }, 'Mot de passe enregistré. Vous pouvez vous connecter.')
+    await navigateTo('/login', { replace: true })
+  }, 'Password saved. You can now sign in.')
 }
 </script>
 
 <template>
-  <h1 class="text-2xl">{{ reset ? 'Nouveau mot de passe' : 'Rejoindre l’équipe' }}</h1>
+  <h1 class="text-2xl">{{ reset ? 'New password' : 'Join the team' }}</h1>
   <form method="post" class="space-y-4" @submit.prevent="activate">
-    <UFormField v-if="!reset" label="Votre nom" name="name">
+    <UFormField v-if="!reset" label="Your name" name="name">
       <UInput :disabled="!code || busy" v-model="name" autocomplete="name" required maxlength="100" class="w-full" />
     </UFormField>
-    <UFormField label="Mot de passe" name="password" help="15 caractères minimum">
+    <UFormField label="Password" name="password" help="At least 15 characters">
       <UInput :disabled="!code || busy" v-model="password" autocomplete="new-password" type="password" minlength="15" maxlength="256" required class="w-full" />
     </UFormField>
-    <UFormField label="Confirmer le mot de passe" name="confirm">
+    <UFormField label="Confirm password" name="confirm">
       <UInput :disabled="!code || busy" v-model="confirm" autocomplete="new-password" type="password" required class="w-full" />
     </UFormField>
     <UAlert v-if="error" :title="error" color="error" variant="soft" role="alert" />
-    <ShortcutHint shortcut="Enter" text="Valider">
-      <UButton :label="reset ? 'Enregistrer' : 'Activer mon compte'" block type="submit" :loading="busy" :disabled="!code" />
+    <ShortcutHint shortcut="Enter" text="Confirm">
+      <UButton :label="reset ? 'Save' : 'Activate my account'" block type="submit" :loading="busy" :disabled="!code" />
     </ShortcutHint>
   </form>
 </template>

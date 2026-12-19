@@ -32,5 +32,5 @@ export default defineEventHandler(async event => {
       if (method === 'DELETE') return changeComment(actor,id,await body(event,versionInput),commentId)
     }
   }
-  failure(405, 'Opération indisponible.')
+  failure(405, 'Operation unavailable.')
 })

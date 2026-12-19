@@ -4,7 +4,7 @@ import { createError, defineEventHandler, getRequestHeader, sendNoContent, setRe
 export default defineEventHandler(async (event) => {
   await requireActor(event)
   const archive = await useStorage('assets:agent-skill').getItemRaw<Uint8Array>('ops-desk.zip')
-  if (!archive) throw createError({ statusCode: 404, statusMessage: 'Archive indisponible' })
+  if (!archive) throw createError({ statusCode: 404, statusMessage: 'Archive unavailable' })
 
   const config = useRuntimeConfig(event)
   const etag = `"${config.agentSkillVersion}"`

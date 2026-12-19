@@ -23,7 +23,7 @@ const { busy, run, error: removeError } = useOpsMutation()
 async function remove(comment: MeetingComment) {
   const removed = await run(() => $fetch(url + '/' + comment.id, {
     method: 'DELETE', body: { version: comment.version },
-  }), 'Commentaire supprimé')
+  }), 'Comment deleted')
   if (removed) {
     deleting.value = undefined
     await refresh()
@@ -43,9 +43,9 @@ async function remove(comment: MeetingComment) {
             <strong class="truncate font-medium">{{ comment.author }}{{ comment.agent ? ' · ' + comment.agent : '' }}</strong>
             <time :datetime="comment.created_at" class="text-xs text-muted ms-auto shrink-0">{{ dateLabel(comment.created_at.slice(0,10)) }}</time>
             <OpsRowMenu v-if="comment.author_id === session?.id && !comment.agent_id && editing !== comment.id"
-              label="Actions du commentaire" :items="[
-                { label: 'Modifier', icon: 'i-lucide-pencil', onSelect: () => editing = comment.id },
-                { label: 'Supprimer…', icon: 'i-lucide-trash-2', color: 'error', disabled: !comment.parent_id && group.length > 1, onSelect: () => deleting = comment },
+              label="Comment actions" :items="[
+                { label: 'Edit', icon: 'i-lucide-pencil', onSelect: () => editing = comment.id },
+                { label: 'Delete…', icon: 'i-lucide-trash-2', color: 'error', disabled: !comment.parent_id && group.length > 1, onSelect: () => deleting = comment },
               ]" />
           </header>
           <MeetingCommentForm v-if="editing === comment.id" :meeting-id="meetingId" :current="comment" @cancel="editing = undefined"
@@ -57,17 +57,17 @@ async function remove(comment: MeetingComment) {
         </article>
         <MeetingCommentForm v-if="replying === group[0]!.id" :meeting-id="meetingId" :parent-id="replying" @cancel="replying = undefined"
           @saved="replying = undefined; refresh()" />
-        <UButton v-else variant="link" color="neutral" size="xs" label="Répondre" @click="replying = group[0]!.id" />
+        <UButton v-else variant="link" color="neutral" size="xs" label="Reply" @click="replying = group[0]!.id" />
       </li>
     </OpsListTransition>
-    <OpsModal v-if="deleting" :open="true" :busy="busy" title="Supprimer ce commentaire ?" @update:open="deleting = undefined">
+    <OpsModal v-if="deleting" :open="true" :busy="busy" title="Delete this comment?" @update:open="deleting = undefined">
       <template #body>
-        <p>Les pièces jointes de ce commentaire seront également supprimées.</p>
+        <p>This will also delete any files attached to the comment.</p>
         <UAlert v-if="removeError" color="error" :title="removeError" />
       </template>
       <template #footer>
-        <UButton label="Annuler" color="neutral" variant="ghost" :disabled="busy" @click="deleting = undefined" />
-        <UButton label="Supprimer" color="error" :loading="busy" @click="remove(deleting)" />
+        <UButton label="Cancel" color="neutral" variant="ghost" :disabled="busy" @click="deleting = undefined" />
+        <UButton label="Delete" color="error" :loading="busy" @click="remove(deleting)" />
       </template>
     </OpsModal>
   </div>

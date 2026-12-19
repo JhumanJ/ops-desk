@@ -14,13 +14,13 @@ export default defineEventHandler(event => {
   const upload = path === '/api/v1/meetings/attachments' && event.method === 'POST'
   const meeting = /^\/api\/v1\/meetings(?:\/[a-f0-9-]+)?$/i.test(path)
   const expected = upload ? 'multipart/form-data' : 'application/json'
-  if (getHeader(event, 'content-type')?.split(';')[0]?.trim() !== expected) failure(415, 'Type de contenu attendu ' + expected)
+  if (getHeader(event, 'content-type')?.split(';')[0]?.trim() !== expected) failure(415, 'Expected content type ' + expected)
   const limit = upload ? 101 * 1024 ** 2 : meeting ? 32 * 1024 ** 2 : 128 * 1024
   const length = Number(getHeader(event, 'content-length'))
-  if ((upload || meeting) && !Number.isSafeInteger(length)) failure(411, 'Taille de la requête requise.')
-  if (length > limit) failure(413, 'Requête trop grande.')
+  if ((upload || meeting) && !Number.isSafeInteger(length)) failure(411, 'Content length is required.')
+  if (length > limit) failure(413, 'Request too large.')
   const agent = event.path.startsWith('/api/v1/') && getHeader(event, 'authorization')?.startsWith('Bearer ')
   if (!agent && getHeader(event, 'origin') !== appOrigin()) {
-    failure(403, 'Origine de la requête refusée.')
+    failure(403, 'Request origin rejected.')
   }
 })

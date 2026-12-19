@@ -1,12 +1,12 @@
-# Brancher un agent
+# Connect an agent
 
-Le compte humain détermine à qui attribuer les actions. Chaque agent reçoit un jeton distinct. La console et le client en ligne de commande appellent le même service métier.
+Each agent gets its own token. The personal account that issued it determines who receives credit for its actions. The app and command-line client use the same business logic.
 
 ## Installation
 
-1. Cliquer sur son nom, puis ouvrir l’onglet **Agents** des **Réglages du compte**. Télécharger le ZIP et copier les instructions pour l’agent. Elles vérifient son empreinte et installent `~/.agents/skills/ops-desk`. Utiliser un shell POSIX, Node 24 et `unzip`. Le fichier `origin.txt` de la copie installée contient l’adresse de cette instance.
-2. Créer un jeton nommé. **Autoriser l’écriture** est coché par défaut. Pour donner un accès en lecture seule, décocher cette case avant la création. Le jeton apparaît une seule fois. Le transmettre au processus par le gestionnaire de secrets sous `OPS_DESK_TOKEN`. Ne pas le coller dans le chat, une ligne de commande, le dépôt ou le fichier d’origine.
-3. Tester l’accès depuis le processus de l’agent.
+1. Click your name and open **Account settings → Agents**. Download the ZIP and copy the installation instructions for your agent. They verify the download and install the skill in `~/.agents/skills/ops-desk`. Use a POSIX shell, Node 24 and `unzip`. The installed `origin.txt` records the address of this instance.
+2. Create a named token. **Allow write access** is checked by default. Clear it to grant read-only access. The token appears once. Supply it to the agent process through your secret manager as `OPS_DESK_TOKEN`. Keep it out of chats, command lines, the repository and the origin file.
+3. Check access from the agent process.
 
 ```sh
 api="$HOME/.agents/skills/ops-desk/scripts/api.mjs"
@@ -14,45 +14,47 @@ node "$api" GET /agent
 node "$api" GET '/tasks?status=pending&limit=5'
 ```
 
-Depuis le dépôt, le même script fonctionne avec `OPS_DESK_URL` défini sur votre origine. La mise à jour automatique nécessite une copie installée avec `origin.txt`. L’adresse de cette copie reste liée à une seule instance. Un agent distant doit pouvoir atteindre l’instance. L’adresse locale de votre poste désigne son propre environnement quand l’agent tourne ailleurs.
+To run the client from the repository, set `OPS_DESK_URL` to your instance’s origin. Automatic updates require an installed copy with `origin.txt`. Each installation belongs to one instance. A remote agent needs a reachable address. A loopback address points to the machine where the agent runs.
 
-## Accès accordés
+## Permissions
 
-| Opération sous `/api/v1` | Portée nécessaire |
+| Operation under `/api/v1` | Required scope |
 | --- | --- |
-| `GET /agent`, `/members`, `/openapi.json`, `/agent/skill.zip` et `/events` | `read` |
-| `GET /{collection}`, `/{collection}/{id}` et `/{collection}/{id}/activity` | `read` |
-| `POST /{collection}` et `PATCH /{collection}/{id}` | `write` |
-| `GET /search`, `/meetings/options`, `/meetings/{id}/comments`, `/inline/attachments/{id}` (original, `mode=metadata` ou `mode=media`) | `read` |
-| `POST /organizations/{id}/client`, `/meetings/attachments`, `/meetings/{id}/comments` | `write` |
-| `PATCH` ou `DELETE /meetings/{id}/comments/{commentId}` par l’auteur, `DELETE /meetings/{id}` | `write` |
+| `GET /agent`, `/members`, `/openapi.json`, `/agent/skill.zip` and `/events` | `read` |
+| `GET /{collection}`, `/{collection}/{id}` and `/{collection}/{id}/activity` | `read` |
+| `POST /{collection}` and `PATCH /{collection}/{id}` | `write` |
+| `GET /search`, `/meetings/options`, `/meetings/{id}/comments`, `/inline/attachments/{id}` (original, `mode=metadata` or `mode=media`) | `read` |
+| `POST /organizations/{id}/client`, `/meetings/attachments` and `/meetings/{id}/comments` | `write` |
+| `PATCH` or `DELETE /meetings/{id}/comments/{commentId}` by the author, `DELETE /meetings/{id}` | `write` |
 
-Les collections disponibles sont `clients`, `contacts`, `organizations`, `tasks` et `meetings`. Un jeton d’écriture inclut la lecture. Le contrat exposé filtre les opérations selon les portées. Le serveur contrôle les appels même si le client connaît déjà l’URL. Un jeton expire après 90 jours et se révoque dans **Agents**.
+The collections are `clients`, `contacts`, `organizations`, `tasks` and `meetings`. Write access includes read access. The OpenAPI specification served by the API lists operations for the token’s scopes. The server enforces those scopes on every request. Tokens expire after 90 days and can be revoked under **Agents**.
 
-Le compte personnel reste distinct. La connexion, l’activation et la déconnexion utilisent la session humaine ou le lien reçu. L’invitation d’un membre dans l’onglet **Équipe** est réservée à l’administrateur. La création et la révocation de ses propres jetons dans **Agents** exigent une session personnelle. Un agent ne peut ni déléguer ses droits ni inviter de nouveaux membres.
+Personal account actions require a human. Sign-in, activation and sign-out use a browser session or a personal invitation link. Only administrators can invite members under **Team**. A personal session is required to create and revoke tokens under **Agents**. Agents cannot delegate their access or invite members.
 
-## Préparer et relire un meeting
+## Prepare and review a meeting
 
-Vérifier la date, l’organisation et les personnes réellement présentes en croisant la liste des membres, l’annuaire et les propos attribués. Signaler les identités ambiguës et réutiliser les UUID confirmés. Un client correspond à une organisation du portefeuille et garde le même identifiant lors de son ajout. Le lien d’un ancien meeting avec cette organisation reste valable après un changement d’employeur.
+Verify the date, organization and actual attendees against the member list, directory and attributed speech. Flag ambiguous identities and reuse confirmed UUIDs. An organization keeps its ID when it becomes a client. Past meetings stay linked to that organization when a contact changes employers.
 
-Le [guide du skill](../skills/ops-desk/references/operations.md#meetings-mentions-et-relecture) décrit les filtres, les envois multipart, les commentaires et la relecture. Le compte rendu accepte du Markdown, la transcription conserve les mots et les temps de la source. Une pièce est privée avant son rattachement au meeting ou au commentaire par le même acteur. Une fois rattachée, tous les membres et les agents en lecture de cette instance peuvent la consulter. Les fichiers non rattachés depuis 24 heures sont nettoyés au prochain dépôt. Vérifier les pièces avant de retirer un lien ou de supprimer un meeting.
+The [skill guide](../skills/ops-desk/references/operations.md#meetings-mentions-and-review) covers filters, multipart uploads, comments and verification. Meeting notes support Markdown. Preserve the wording and timestamps from the original transcript.
 
-## Modifier une fiche sans perdre une mise à jour
+An uploaded file is private until the same actor attaches it to a meeting or comment. Once attached, all members and agents with read access to that instance can retrieve it. The next upload removes unattached files that are over 24 hours old. Check the attachments before removing a link or deleting a meeting.
 
-Relire la fiche, repérer `version`, puis n’envoyer que les champs modifiés avec cette version. Après un conflit 409, comparer la fiche actuelle au résultat attendu. Vérifier l’historique avant de répéter une création ou une modification dont le résultat est incertain. Le [guide opérationnel du skill](../skills/ops-desk/references/operations.md) donne les commandes.
+## Update a record safely
 
-Pour une intégration persistante, ouvrir `GET /api/v1/events` avec l’en-tête `Authorization: Bearer …` dans un client SSE. Sur `reset`, relire les projections suivies. Sur `invalidate`, examiner `resource`, `current` et `previous`. Ce flux transporte des identifiants. Il ne remplace pas l’historique et ne rejoue pas chaque modification après une coupure.
+Read the record again, check `version` and send only the changes along with that version. After a 409 conflict, compare the current record to the requested result. If the outcome of a create or update is uncertain, check the activity before repeating the request. The [operations guide](../skills/ops-desk/references/operations.md) has command examples.
 
-## Distribuer une évolution
+For a long-running integration, open `GET /api/v1/events` in an SSE client with an `Authorization: Bearer …` header. On `reset`, refetch the views you follow. On `invalidate`, inspect `resource`, `current` and `previous`. The stream carries IDs. Use activity history for an audit trail because changes that happen during a disconnection are not replayed individually.
 
-Le build embarque les quatre fichiers déclarés dans `nuxt.config.ts` et attribue au ZIP une empreinte SHA-256. Après une évolution du skill, reconstruire et déployer la même version que l’API. Pour ajouter un fichier, adapter aussi la liste autorisée dans `scripts/update.mjs` du skill et le test de mise à jour. Une modification du format du ZIP peut nécessiter une nouvelle installation manuelle.
+## Distribute an update
 
-En développement, relancer `pnpm dev` après avoir édité les sources du skill. Le ZIP et son empreinte sont calculés au démarrage. Sur une instance hébergée, le serveur distribue la version du dernier build déployé.
+The build bundles the four files declared in `nuxt.config.ts` and computes a SHA-256 digest for the ZIP. After changing the skill, rebuild and deploy it with the matching API version. If you add a file, update the allowlist in the skill’s `scripts/update.mjs` and the update test. Changing the ZIP layout may require manual reinstallation.
 
-La copie installée vérifie le ZIP au premier appel de `scripts/api.mjs`, puis au premier appel après quinze minutes. Il n’y a aucune tâche de fond. Un jeton de lecture suffit. `node "$api" update` force la vérification, même pendant ces quinze minutes. Pour désactiver les vérifications automatiques, configurer `OPS_DESK_AUTO_UPDATE=0`.
+In development, restart `pnpm dev` after editing the skill. The ZIP and digest are calculated at startup. A hosted instance distributes the version bundled in its most recent deployment.
 
-Le client vérifie l’origine, l’empreinte, la liste des fichiers et la syntaxe des scripts avant remplacement. Les scripts sont exécutables et l’instance qui fournit le ZIP doit être de confiance. Après remplacement, relire `SKILL.md` et les références concernées. Le prochain appel utilisera les nouveaux scripts. Un agent qui a déjà chargé les anciennes instructions en mémoire doit les relire. En cas d’échec de la mise à jour, la commande signale le problème et tente la requête métier avec la copie existante.
+The installed copy checks for an update on the first `scripts/api.mjs` call and the first call after 15 minutes. There is no background job. A read token is enough. Run `node "$api" update` to force a check at any time. Set `OPS_DESK_AUTO_UPDATE=0` to turn off automatic checks.
 
-## Choix d’accès du template
+Before replacing files, the client validates the origin, digest, file list and script syntax. The scripts are executable, so use a trusted instance. After an update, reread `SKILL.md` and the relevant references. The next invocation runs the new scripts. An agent that has already loaded older instructions needs to read them again. If an automatic update fails, the client reports the problem and attempts the requested operation with the current installation.
 
-Les mots de passe utilisent scrypt avec un sel aléatoire par compte, selon l’un des [profils de stockage documentés par OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt). Les liens d’activation et de récupération sont à usage unique et expirent, suivant les [principes de récupération de compte OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html#url-tokens). Toute personne qui possède un lien encore valide peut l’utiliser. Réserver sa transmission au destinataire prévu. Les jetons et identifiants secrets de session sont aléatoires et seule leur empreinte est conservée en base.
+## Account safeguards
+
+Passwords use scrypt with a random salt per account and one of the [OWASP password storage profiles](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt). Activation and recovery links are single-use and expire, following [OWASP account recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html#url-tokens). Anyone holding a valid link can use it. Share it only with the intended recipient. Agent tokens and session secrets are random and only their digests are stored in the database.

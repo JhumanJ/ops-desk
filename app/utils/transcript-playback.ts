@@ -7,7 +7,7 @@ export function transcriptCandidate(file: Pick<InlineFile, 'name'>) {
 
 // Text and JSON attachments can be unrelated. Only open a clear match automatically.
 export function transcriptFile(file: Pick<InlineFile, 'name'>) {
-  return transcriptCandidate(file) && (/\.(?:vtt|srt)$/i.test(file.name) || /transcri(?:pt|be)|sous[ _-]?titres?/i.test(file.name))
+  return transcriptCandidate(file) && (/\.(?:vtt|srt)$/i.test(file.name) || /transcri(?:pt|be)|subtitles?/i.test(file.name))
 }
 
 export function matchingRecording(transcript: string, recording: string) {
@@ -29,10 +29,10 @@ export function transcriptTimeline(cues: TranscriptCue[], duration: number) {
   if (!timed.length || !Number.isFinite(duration) || duration <= 0) return {}
   let latest = 0
   for (const cue of timed) {
-    if (cue.start < latest - 5) return { warning: 'Les repères repartent à zéro ou changent d’ordre. Synchronisation désactivée.' }
+    if (cue.start < latest - 5) return { warning: 'Timestamps restart or appear out of order. Synchronization is off.' }
     latest = Math.max(latest, cue.start)
     if (cue.start >= duration || (cue.end ?? 0) > duration + 2) {
-      return { warning: 'Les repères dépassent la durée de cet enregistrement. Synchronisation désactivée.' }
+      return { warning: 'Timestamps exceed the length of this recording. Synchronization is off.' }
     }
   }
   return { entries: timed.sort((a, b) => a.start - b.start) }

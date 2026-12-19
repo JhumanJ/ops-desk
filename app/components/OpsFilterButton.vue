@@ -4,11 +4,11 @@ const props = withDefaults(defineProps<{
   label?: string
   ariaLabel?: string
   open?: boolean
-}>(), { label: 'Filtres' })
+}>(), { label: 'Filters' })
 
 const accessibleLabel = computed(() => {
   const label = props.ariaLabel ?? props.label
-  return props.count ? `${label} (${props.count} actif${props.count > 1 ? 's' : ''})` : label
+  return props.count ? `${label} (${props.count} active)` : label
 })
 </script>
 

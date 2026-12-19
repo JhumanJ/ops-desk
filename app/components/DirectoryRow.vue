@@ -16,8 +16,8 @@ const channels = computed(() => [
       <div class="min-w-0">
         <NuxtLink :to="link" :title="item.name" class="block truncate font-medium text-highlighted hover:text-primary">{{ item.name }}</NuxtLink>
         <p v-if="item.kind === 'contacts' && item.role" :title="item.role" class="truncate text-xs text-muted">{{ item.role }}</p>
-        <p v-else-if="item.kind === 'organizations'" class="text-xs text-muted">{{ item.contact_count }} personne{{ item.contact_count > 1 ? 's' : '' }}</p>
-        <span v-if="item.status === 'archived'" class="text-xs text-muted">Archivé</span>
+        <p v-else-if="item.kind === 'organizations'" class="text-xs text-muted">{{ item.contact_count }} {{ item.contact_count === 1 ? 'person' : 'people' }}</p>
+        <span v-if="item.status === 'archived'" class="text-xs text-muted">Archived</span>
       </div>
     </div>
     <template v-if="item.kind === 'contacts'">
@@ -27,7 +27,7 @@ const channels = computed(() => [
     </template>
     <div v-else class="max-md:col-start-1 max-md:ps-11">
       <NuxtLink v-if="item.is_client" :to="'/clients/' + item.id" class="text-primary hover:underline">{{ item.status === 'prospect' ? 'Prospect' : 'Client' }}</NuxtLink>
-      <span v-else class="text-muted text-xs">Hors portefeuille</span>
+      <span v-else class="text-muted text-xs">Non-client</span>
     </div>
     <template v-for="channel in channels" :key="channel.href">
       <div v-if="channel.label" class="flex items-center gap-1.5 min-w-0 max-md:col-start-1 max-md:ps-11 text-sm">
@@ -37,9 +37,9 @@ const channels = computed(() => [
       <span v-else class="hidden text-muted md:block">–</span>
     </template>
     <div class="max-md:col-start-2 max-md:row-start-1">
-      <OpsRowMenu :label="'Actions pour ' + item.name" :items="[
-        { label: 'Ouvrir', icon: 'i-lucide-arrow-up-right', to: link },
-        { label: 'Modifier', icon: 'i-lucide-pencil', onSelect: () => emit('edit') },
+      <OpsRowMenu :label="'Actions for ' + item.name" :items="[
+        { label: 'Open', icon: 'i-lucide-arrow-up-right', to: link },
+        { label: 'Edit', icon: 'i-lucide-pencil', onSelect: () => emit('edit') },
       ]" />
     </div>
   </li>

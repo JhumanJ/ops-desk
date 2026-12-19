@@ -26,7 +26,7 @@ export function useOpsLive() {
     if (event.type === 'signout') {
       disconnect()
       client.clear()
-      window.location.replace('/connexion')
+      window.location.replace('/login')
       return
     }
     if (event.type === 'reset') {
