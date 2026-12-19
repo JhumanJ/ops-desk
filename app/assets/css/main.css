@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+:root {
+  --ui-radius: 0.5rem;
+  --ui-primary: var(--color-teal-700);
+}
+.dark { --ui-primary: var(--color-teal-400); }
+
+body { font-size: .875rem; }
+button:not([disabled]), input[type="checkbox"]:not([disabled]) { cursor: pointer; }
+h1 { font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: -.035em; font-weight: 650; color: var(--ui-text-highlighted); line-height: 1.25; }
+h2 { font-size: 1rem; font-weight: 600; color: var(--ui-text-highlighted); }
+.sheet {
+  border: 1px solid var(--ui-border);
+  border-radius: .875rem;
+  background-color: var(--ui-bg);
+  min-width: 0;
+  box-shadow: 0 1px 3px rgb(15 23 42 / .035);
+}
+
+.directory-columns { grid-template-columns: minmax(0,1fr) 2rem; gap: .25rem .75rem; }
+@media (min-width: 48rem) {
+  .directory-columns { grid-template-columns: minmax(0,1.3fr) minmax(0,.95fr) minmax(0,1.25fr) minmax(0,.9fr) 1.75rem; }
+}

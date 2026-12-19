@@ -1,0 +1,53 @@
+{
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.1",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "name": "ops-desk",
+  "description": "Un outil interne pour une équipe et ses agents, avec annuaire, tâches et meetings en temps réel.",
+  "license": "MIT",
+  "scripts": {
+    "local": "node scripts/prepare-local.mjs && pnpm dev",
+    "dev": "nuxt dev --host 127.0.0.1 --strictPort --no-takeover",
+    "start": "node --env-file-if-exists=.env .output/server/index.mjs",
+    "build": "nuxt build",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "test": "vitest run",
+    "invite": "node --env-file-if-exists=.env scripts/invite.mjs",
+    "openapi": "node scripts/openapi.mts",
+    "check": "node scripts/openapi.mts --check && pnpm typecheck && pnpm test",
+    "test:e2e": "node --env-file-if-exists=.env scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "^1.2.104",
+    "@nuxt/ui": "4.13.1",
+    "@tanstack/vue-query": "^5.108.7",
+    "h3": "^1.15.11",
+    "markdown-it": "^14.3.3",
+    "nuxt": "4.7.1",
+    "pg": "8.23.1",
+    "tailwindcss": "^4.3.0",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^24.10.0",
+    "@types/pg": "^8.15.6",
+    "fflate": "^0.8.3",
+    "playwright": "^1.65.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.0",
+    "vue-tsc": "^3.2.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@mapbox/node-pre-gyp>tar": "8.1.0",
+      "readdir-glob>minimatch": "11.0.10"
+    }
+  }
+}

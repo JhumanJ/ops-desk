@@ -1,0 +1,18 @@
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: desk
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-desk}"
+      POSTGRES_DB: desk
+    ports:
+      - "127.0.0.1:${DESK_DB_PORT:-55438}:5432"
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U desk -d desk"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  database:
